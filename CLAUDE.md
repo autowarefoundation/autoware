@@ -70,4 +70,5 @@ Runs in `ROS_DOMAIN_ID=101`. `domain_bridge` copies the sensor topics from the n
 - [docs/git-workflow.md](docs/git-workflow.md): branches, PRs, which repo gets which change.
 - [docs/build.md](docs/build.md): building and testing.
 - [docs/requirements.md](docs/requirements.md): tracked MRM requirements (read before changing trajectory generation).
+- [docs/steering-smoothness.md](docs/steering-smoothness.md): closed-loop study (ad-hil 6 DoF model + MABX tracking controller) and the trajectory stitching in the bridge.
 - [docs/interfaces.md](docs/interfaces.md): topics, trigger, MABX UDP packets (trajectory 44444, status 44445, trigger 44455), sim vs car.

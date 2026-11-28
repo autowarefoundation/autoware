@@ -28,6 +28,7 @@ The core must not contain sim-only or car-only code. All new topics use the `/mr
 ## Car side (existing, in `src/launcher/autoware_launch/vehicle/ioniq5_vehicle_launch`)
 - `autobox_trajectory_bridge.py`: Autoware trajectory -> resampled and smoothed `ControllerTrajectory` on `/HI5/autoware_controller_trajectory`. For the MRM its `input_topic` is `/mrm/trajectory` (default today: `/planning/trajectory`).
 - `autobox_udp_sender.py`: 31-point UDP packet to the MABX (10.0.10.20:44444), and the trajectory status packet (44445, see below).
+- `autobox_trajectory_bridge.py` stitches consecutive plans in the standard stack (`stitch_enable`, off for `/mrm/trajectory` for now): near the car the previous output path is kept, a new plan enters ahead of it with a quintic blend over `max(16 m, 4 s * v)`. Autoware's replanning jitter otherwise reaches the MABX as steering steps, see [steering-smoothness.md](steering-smoothness.md).
 - `autobox_trajectory_bridge.py` only smooths the first `max_output_length_m` (60 m; the packet reaches at most 24 m ahead, Autoware's trajectory starts a few m behind the car), which keeps the load low.
 - `vehicle_status_publisher.py`: reports AUTONOMOUS/DRIVE permanently, so Autoware plans as if engaged while the MABX drives.
 - Localization is GNSS-based (`sensor_kit/ioniq5_sensor_kit_launch`). We assume it is always available.
