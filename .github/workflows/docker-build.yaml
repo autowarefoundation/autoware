@@ -116,6 +116,11 @@ jobs:
           mkdir -p src
           vcs import --shallow src < repositories/autoware.repos
 
+      - name: 📦 Import Lyrical source repos
+        if: inputs.needs-source && inputs.ros-distro == 'lyrical'
+        run: |
+          vcs import --shallow src < repositories/autoware-lyrical.repos
+
       - name: 🐳 Setup Docker Buildx
         uses: docker/setup-buildx-action@v4
         with:

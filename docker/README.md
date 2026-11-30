@@ -107,6 +107,9 @@ From the repository root. Targets beyond `base` require source repositories unde
 # Clone source repositories (needed for core and universe targets)
 vcs import src < repositories/autoware.repos
 
+# For ROS 2 Lyrical only: add the dependencies that have no Lyrical binary yet
+vcs import src < repositories/autoware-lyrical.repos
+
 # Build all default targets (universe + universe-cuda)
 docker buildx bake -f docker/docker-bake.hcl
 

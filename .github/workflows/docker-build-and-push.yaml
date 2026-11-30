@@ -57,6 +57,8 @@ jobs:
             .github/workflows/docker-build-pipeline.yaml
             .github/workflows/docker-build-and-push.yaml
             .github/workflows/docker-manifest.yaml
+          files_ignore: |
+            repositories/autoware-lyrical.repos
 
   humble-amd64:
     needs: changed-files

@@ -36,6 +36,7 @@ jobs:
           files_ignore: |
             docker/examples/**
             **/*.md
+            repositories/autoware-lyrical.repos
 
   require-label:
     needs: changed-files
