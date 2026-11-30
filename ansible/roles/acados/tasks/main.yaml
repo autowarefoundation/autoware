@@ -8,6 +8,15 @@
     force: true
     recursive: true
 
+- name: Check out qpOASES with the QProblemCPY fix
+  become: true
+  ansible.builtin.git:
+    repo: https://github.com/acados/qpOASES.git
+    dest: /opt/acados/external/qpoases
+    version: "{{ acados_qpoases_version }}"
+    depth: 1
+    force: true
+
 - name: Create build directory
   become: true
   ansible.builtin.file:

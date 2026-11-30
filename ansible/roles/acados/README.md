@@ -5,7 +5,7 @@ Installs [acados](https://github.com/acados/acados), a fast and embedded solver 
 ## What it does
 
 1. Clones the acados repository (shallow) to `/opt/acados`
-2. Initializes submodules (shallow)
+2. Initializes submodules (shallow), and moves qpOASES to `acados_qpoases_version`, which fixes a build error with GCC 14 and later
 3. Builds and installs acados in-tree with `QPOASES` and position-independent code enabled
 4. Downloads the [tera renderer](https://github.com/acados/tera_renderer) binary to `/opt/acados/bin/t_renderer` (supports `x86_64` and `aarch64`)
 5. Creates a Python virtual environment at `/opt/acados/.venv`
