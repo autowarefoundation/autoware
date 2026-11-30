@@ -1,0 +1,40 @@
+name: docker-build-lyrical
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  date:
+    runs-on: ubuntu-24.04
+    outputs:
+      date: ${{ steps.date.outputs.date }}
+    steps:
+      - name: Set the date tag for all images of this run
+        id: date
+        run: echo "date=$(date -u +'%Y%m%d')" >> "$GITHUB_OUTPUT"
+
+  build-base:
+    needs: date
+    uses: ./.github/workflows/docker-build.yaml
+    with:
+      bake-group: ci-base
+      platform: amd64
+      ros-distro: lyrical
+      tag-date: ${{ needs.date.outputs.date }}
+      free-disk-space: false
+
+  build-core:
+    needs: [date, build-base]
+    uses: ./.github/workflows/docker-build.yaml
+    with:
+      context-digests: ${{ needs.build-base.outputs.digests }}
+      bake-group: ci-core
+      platform: amd64
+      ros-distro: lyrical
+      tag-date: ${{ needs.date.outputs.date }}
+      needs-source: true
+      free-disk-space: false

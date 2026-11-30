@@ -1,0 +1,13 @@
+repositories:
+  # TODO(xmfcx): Remove this file when mrt_cmake_modules and Lanelet2 1.2.3 are released for ROS 2 Lyrical.
+  # In the same change, remove its import steps in docker-build.yaml, health-check-reusable.yaml and docker/README.md,
+  # and its files_ignore entries in docker-build-and-push.yaml and health-check-pr.yaml.
+  # Issue: https://github.com/autowarefoundation/autoware/issues/7404
+  core/mrt_cmake_modules:
+    type: git
+    url: https://github.com/autowarefoundation/mrt_cmake_modules.git
+    version: 785108574a0bc363b8b23b93f9c9b99c6204c131
+  core/lanelet2:
+    type: git
+    url: https://github.com/fzi-forschungszentrum-informatik/Lanelet2.git
+    version: 1.2.3
