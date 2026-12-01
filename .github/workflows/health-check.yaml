@@ -23,6 +23,7 @@ jobs:
           - main-humble-arm64
           - main-jazzy-amd64
           - main-jazzy-arm64
+          - main-lyrical-amd64
         include:
           - build-type: main-humble-amd64
             platform: amd64
@@ -44,6 +45,10 @@ jobs:
             platform: arm64
             runner: "['ubuntu-24.04-arm']"
             ros-distro: jazzy
+          - build-type: main-lyrical-amd64
+            platform: amd64
+            runner: "['ubuntu-24.04']"
+            ros-distro: lyrical
     uses: ./.github/workflows/health-check-reusable.yaml
     with:
       build-type: ${{ matrix.build-type }}
