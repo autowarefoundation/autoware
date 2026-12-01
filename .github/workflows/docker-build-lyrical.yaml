@@ -32,7 +32,7 @@ jobs:
     uses: ./.github/workflows/docker-build.yaml
     with:
       context-digests: ${{ needs.build-base.outputs.digests }}
-      bake-group: ci-core
+      bake-group: ci-core-dependencies
       platform: amd64
       ros-distro: lyrical
       tag-date: ${{ needs.date.outputs.date }}
