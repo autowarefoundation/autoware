@@ -115,6 +115,7 @@ jobs:
         if: inputs.ros-distro == 'lyrical'
         run: |
           vcs import --shallow src < repositories/autoware-lyrical.repos
+          rm -rf src/core/grid_map/grid_map src/core/grid_map/grid_map_demos src/core/grid_map/grid_map_octomap
 
       - name: 🐳 Setup Docker Buildx
         uses: docker/setup-buildx-action@v4

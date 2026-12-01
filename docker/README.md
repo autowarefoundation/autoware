@@ -109,6 +109,7 @@ vcs import src < repositories/autoware.repos
 
 # For ROS 2 Lyrical only: add the dependencies that have no Lyrical binary yet
 vcs import src < repositories/autoware-lyrical.repos
+rm -rf src/core/grid_map/grid_map src/core/grid_map/grid_map_demos src/core/grid_map/grid_map_octomap
 
 # Build all default targets (universe + universe-cuda)
 docker buildx bake -f docker/docker-bake.hcl
