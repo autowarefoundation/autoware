@@ -23,7 +23,7 @@ repositories:
   core/autoware_cmake:
     type: git
     url: https://github.com/autowarefoundation/autoware_cmake.git
-    version: 1.4.0
+    version: 1.5.0
   core/autoware_utils:
     type: git
     url: https://github.com/autowarefoundation/autoware_utils.git
@@ -42,7 +42,7 @@ repositories:
     version: 0.7.0
   core/autoware_simple_planning_simulator:
     type: git
-    url:
+    url: 
       https://github.com/autowarefoundation/autoware_simple_planning_simulator.git
     version: 1.2.0
   core/autoware_system_designer:
