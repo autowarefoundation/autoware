@@ -2,6 +2,8 @@ spconv_is_jetson: false
 spconv_version: 2.3.8
 spconv_cumm_version: 0.5.3
 # spconv_cpp release tag CUDA component:
+# - Ubuntu 26.04 (lyrical / CUDA 13.2) → cu130-rev1, which links only the
+#     CUDA 13 sonames (libcudart.so.13, libcublasLt.so.13)
 # - Ubuntu 24.04 (jazzy / CUDA 13.0) → cu130-rev1
 # - Ubuntu 22.04 (humble / CUDA 12.8) → cu128-rev1
-spconv_cuda_tag: "{{ 'cu130-rev1' if ansible_distribution_version == '24.04' else 'cu128-rev1' }}"
+spconv_cuda_tag: "{{ 'cu130-rev1' if ansible_distribution_version in ['24.04', '26.04'] else 'cu128-rev1' }}"
