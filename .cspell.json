@@ -4,6 +4,7 @@
     "ansible/vars/"
   ],
   "words": [
+    "cxxflags",
     "lockfiles",
     "metapackage",
     "runpip",
