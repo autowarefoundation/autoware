@@ -2,7 +2,7 @@ repositories:
   # TODO(xmfcx): Remove each entry when its packages have ROS 2 Lyrical binaries.
   # grid_map 2.5.0 waits for ros/rosdistro#55503.
   # geodesy and point_cloud_msg_wrapper are released, but have no binary yet.
-  # The import steps delete 3 grid_map packages that Autoware does not use. Remove that line with the grid_map entry.
+  # The root .dockerignore hides 3 grid_map packages that Autoware does not use. Remove those lines with the grid_map entry.
   # When the file is empty, remove it. In the same change, remove its import steps in docker-build.yaml,
   # health-check-reusable.yaml and docker/README.md, and its files_ignore entries in docker-build-and-push.yaml and
   # health-check-pr.yaml.
