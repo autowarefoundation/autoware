@@ -96,6 +96,11 @@ group "ci-core" {
   targets = ["core-dependencies", "core-devel", "core"]
 }
 
+// ROS 2 Lyrical CI builds only this until the pinned autoware_core builds on Lyrical.
+group "ci-core-dependencies" {
+  targets = ["core-dependencies"]
+}
+
 group "ci-base-cuda" {
   targets = ["base-cuda-runtime", "base-cuda-devel"]
 }
