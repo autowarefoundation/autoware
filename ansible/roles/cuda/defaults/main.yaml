@@ -13,6 +13,5 @@ cuda_version: >-
 # but is overridable so it can be kept in lockstep with a `-e cuda_version=…`
 # override (e.g. installing CUDA 12.x on a 24.04 host that still ships the
 # `ubuntu2204` repo entry for the toolkit you want).
-# Ubuntu 26.04 uses `ubuntu2404`: the `ubuntu2604` repo has no CUDA 13.2 and
-# only TensorRT 11, which removes APIs that Autoware uses.
+# Ubuntu 26.04 uses `ubuntu2404`, see README.md.
 cuda_repo_distro: "{{ 'ubuntu2404' if ansible_distribution_version in ['24.04', '26.04'] else 'ubuntu2204' }}"

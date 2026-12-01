@@ -24,7 +24,7 @@ The role auto-selects CUDA version and apt repo distro based on the host's Ubunt
 
 Both `cuda_version` and `cuda_repo_distro` are overridable via `-e cuda_version=…` and `-e cuda_repo_distro=…`. Override them together when installing a non-default toolkit release that NVIDIA only publishes under a different `ubuntuXXXX` repo than the host's Ubuntu version (e.g. CUDA 12.x on a 24.04 host).
 
-Ubuntu 26.04 uses the `ubuntu2404` repo. The `ubuntu2604` repo has no CUDA 13.2, and its only TensorRT is TensorRT 11, which removes APIs that Autoware uses. CUDA 13.0 does not build with the glibc 2.43 of Ubuntu 26.04.
+Ubuntu 26.04 uses the `ubuntu2404` repo. The `ubuntu2604` repo has no CUDA 13.2, and its only TensorRT is TensorRT 11, which removes APIs that Autoware uses. CUDA 13.0 does not build with the glibc 2.43 of Ubuntu 26.04. The driver install (`cuda_install_drivers=true`) is not tested on Ubuntu 26.04.
 
 ## Manual Installation
 
