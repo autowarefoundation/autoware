@@ -1,6 +1,7 @@
 # Builds `universe-devel` on independent matrix routes, one per
 # `build-type`: `main-humble-amd64`, `nightly-humble-amd64`,
-# `main-humble-arm64`, `main-jazzy-amd64`, `main-jazzy-arm64`.
+# `main-humble-arm64`, `main-jazzy-amd64`, `main-jazzy-arm64`,
+# `main-lyrical-amd64`.
 # The build-type names the ROS distro and the platform, and each route
 # owns a self-contained cache lineage keyed on `{build-type}`; there is
 # no cross-route fallback. Within a lineage, registry tags are per-ref
