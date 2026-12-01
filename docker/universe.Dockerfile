@@ -45,6 +45,7 @@ RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=
 
 FROM universe-dependencies AS universe-devel
 ARG ROS_DISTRO
+ARG CXXFLAGS
 
 RUN --mount=type=bind,source=src,target=/tmp/autoware/src \
     --mount=type=cache,id=ccache-${ROS_DISTRO},target=/home/aw/.ccache,uid=1000,gid=1000,sharing=shared \

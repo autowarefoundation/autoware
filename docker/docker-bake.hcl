@@ -60,6 +60,13 @@ variable "CONTEXT_DIGESTS" {
   default = "{}"
 }
 
+// Lyrical deprecates ament_index_cpp::get_package_share_directory, and Humble has
+// no replacement. Other distros pass no CXXFLAGS, so their layer cache stays valid.
+function "cxxflags" {
+  params = []
+  result = ROS_DISTRO == "lyrical" ? "-Wno-error=deprecated-declarations" : null
+}
+
 function "tags" {
   params = [name]
   result = compact(concat(
@@ -134,6 +141,7 @@ target "_core-base" {
     RUNTIME_BASE_IMAGE = "autoware-runtime-base"
     ROS_DISTRO         = ROS_DISTRO
     USE_LOCKFILE       = USE_LOCKFILE
+    CXXFLAGS           = cxxflags()
   }
 }
 
@@ -227,6 +235,7 @@ target "_universe-base" {
     CORE_IMAGE       = "autoware-core"
     ROS_DISTRO       = ROS_DISTRO
     USE_LOCKFILE     = USE_LOCKFILE
+    CXXFLAGS         = cxxflags()
   }
 }
 

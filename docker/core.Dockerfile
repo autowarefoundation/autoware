@@ -54,6 +54,7 @@ RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=
       --dependency-types=buildtool_export \
       --dependency-types=test
 
+ARG CXXFLAGS
 RUN --mount=type=bind,source=src/core,target=/tmp/autoware/src/core,rw \
     --mount=type=cache,id=ccache-${ROS_DISTRO},target=/home/aw/.ccache,uid=1000,gid=1000 \
     rm -rf /tmp/autoware/src/core/autoware_core \
@@ -90,6 +91,7 @@ RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=
       --dependency-types=buildtool_export \
       --dependency-types=test
 
+ARG CXXFLAGS
 # hadolint ignore=SC2086
 RUN --mount=type=bind,source=src/core,target=/tmp/autoware/src/core \
     --mount=type=cache,id=ccache-${ROS_DISTRO},target=/home/aw/.ccache,uid=1000,gid=1000 \
