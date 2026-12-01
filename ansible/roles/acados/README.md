@@ -85,4 +85,4 @@ The generated C code is then compiled as part of your normal CMake target, no Py
 
 ## Idempotency
 
-The role is safe to run multiple times. The git clone resets any local modifications, and the build steps re-run on each invocation to ensure correctness when the version is changed. The `.bashrc` entries use `lineinfile` with regex matching to avoid duplication. The venv creation is skipped if it already exists (`creates` guard).
+The role is safe to run multiple times. The git clone resets any local modifications, and the build steps re-run on each invocation to ensure correctness when the version is changed. The `.bashrc` entries use `lineinfile` with regex matching to avoid duplication. The venv creation is skipped if it already exists (`creates` guard). Until the qpOASES workaround is removed, the clone task and the qpOASES task report `changed` on every run, because the clone moves `external/qpoases` back to the commit that acados pins and the next task moves it forward again.

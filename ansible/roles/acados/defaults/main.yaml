@@ -1,6 +1,6 @@
 acados_version: v0.5.3
 acados_tera_renderer_version: v0.2.0
-# TODO(xmfcx): Remove when an acados release bundles https://github.com/acados/qpOASES/pull/7.
+# TODO(xmfcx): Remove, and bump acados_version, when an acados release bundles https://github.com/acados/qpOASES/pull/7.
 acados_qpoases_version: 9a8f4670c2c4f7cac5cf3039ca673ea5b311cb64
 acados_pip_packages:
   # CasADi 3.8.0 ARM64 wheels require a newer libstdc++ than Ubuntu 22.04 provides.
