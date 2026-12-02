@@ -14,9 +14,11 @@ windows:
   - name: trigger
     commands:
       - >-
+        history -s 'ros2 topic pub --times 3 /mrm/trigger std_msgs/msg/Bool "{data: false}"'
+      - >-
         history -s 'ros2 topic pub --times 3 /mrm/trigger std_msgs/msg/Bool "{data: true}"'
       - >-
-        echo 'MRM trigger: press Up, then Enter (or RViz "Set Emergency"). Latched until the stack restarts.'
+        echo 'MRM trigger: press Up, then Enter (or RViz "Set Emergency"). Takes effect once the MRM has a route and a trajectory near the car (trigger gate). Disarm: publish data: false (second history entry) or RViz "Clear Emergency".'
   - name: status
     commands:
       - until ros2 topic echo /mrm/status --field message; do sleep 2; done
