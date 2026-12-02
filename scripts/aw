@@ -1,0 +1,72 @@
+#!/bin/bash
+# One command to a running stack: starts the container if needed, then the catmux layout (or reattaches).
+#   scripts/aw sim-mrm | sim | car-mrm | car     start (or reattach to) that profile
+#   scripts/aw shell [sim|car]                    plain bash in the running container (default: the one that runs)
+#   scripts/aw status                             which containers and tmux sessions run
+#   scripts/aw stop [sim|car]                     stop the container (and with it the stack)
+# Options: --dry-run prints the docker commands, nothing runs.  --yes skips the car confirmation.
+# Profiles are the config/catmux/<profile>.yaml files (sim_mrm, sim_standard, car_mrm, car_standard).
+# Why not fully automatic: the car profiles send to the MicroAutoBox (confirmation, and no other aw-* stack may run),
+# the layout is only created once (a second call reattaches, it never starts a second stack).
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+IMAGE=${IMAGE:-autoware-custom:latest}
+DATA=${AUTOWARE_DATA:-$(dirname "$ROOT")/autoware_data}
+DRY=0; YES=0; ARGS=()
+for a in "$@"; do case "$a" in --dry-run) DRY=1;; --yes) YES=1;; *) ARGS+=("$a");; esac; done
+set -- "${ARGS[@]+"${ARGS[@]}"}"
+run() { if [ "$DRY" = 1 ]; then echo "+ $*"; else "$@"; fi; }
+running() { docker ps --format '{{.Names}}' | grep -qx "$1"; }
+usage() { sed -n 2,9p "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+
+cmd=${1:-}; [ -z "$cmd" ] && usage
+case "$cmd" in
+  status)
+    docker ps --filter name=aw- --format 'container {{.Names}}  {{.Status}}'
+    for c in aw-sim aw-car; do running $c && { echo "tmux in $c:"; docker exec -u aw $c tmux ls 2>&1 | sed 's/^/  /'; }; done
+    exit 0;;
+  stop)
+    case "${2:-}" in sim) names=aw-sim;; car) names=aw-car;; "") names="aw-sim aw-car";; *) usage;; esac
+    for c in $names; do running $c && run docker stop $c; done; exit 0;;
+  shell)
+    c=aw-sim; [ "${2:-}" = car ] && c=aw-car
+    [ -z "${2:-}" ] && running aw-car && c=aw-car
+    running $c || { echo "$c is not running"; exit 1; }
+    exec docker exec -it -u aw -e HISTFILE=/home/aw/autoware/log/bash_history_shell_$c $c bash;;
+  sim-mrm|sim|car-mrm|car) ;;
+  *) usage;;
+esac
+
+case "$cmd" in
+  sim-mrm) name=aw-sim; domain=98;  layout=sim_mrm;;
+  sim)     name=aw-sim; domain=98;  layout=sim_standard;;
+  car-mrm) name=aw-car; domain=101; layout=car_mrm;;
+  car)     name=aw-car; domain=101; layout=car_standard;;
+esac
+[ -f "$ROOT/config/catmux/$layout.yaml" ] || { echo "missing config/catmux/$layout.yaml"; exit 1; }
+
+if ! running $name; then
+  others=$(docker ps --format '{{.Names}}' | grep -E '^(aw-|mrm-)' | grep -vx "$name" || true)
+  if [ "${name#aw-car}" = "" ] && [ -n "$others" ]; then
+    echo "Another stack container runs ($(echo $others | tr '\n' ' ')). On the car no other stack may send to the MicroAutoBox: scripts/aw stop first."; exit 1
+  fi
+  if [ "$name" = aw-car ] && [ "$YES" != 1 ] && [ "$DRY" != 1 ]; then
+    echo "Car profile '$cmd': the stack sends to the MicroAutoBox (autobox_ip in config/catmux/$layout.yaml)."
+    read -r -p "Car parked, MicroAutoBox state checked? [y/N] " ok; [ "$ok" = y ] || exit 1
+  fi
+  mkdir -p "$ROOT/log"
+  run docker run -d --rm --name $name --net host --privileged --gpus all --runtime=nvidia \
+    -e ROS_DOMAIN_ID=$domain -e DISPLAY=${DISPLAY:-:0} -e NVIDIA_DRIVER_CAPABILITIES=all -e NVIDIA_VISIBLE_DEVICES=all \
+    -e HOST_UID=$(id -u) -e HOST_GID=$(id -g) -e QT_X11_NO_MITSHM=1 -e ROS_LOG_DIR=/home/aw/autoware/log/ros \
+    -v /tmp/.X11-unix:/tmp/.X11-unix:rw -v "$DATA":/home/aw/autoware_data -v "$ROOT":/home/aw/autoware \
+    -w /home/aw/autoware "$IMAGE" sleep infinity
+  [ "$DRY" = 1 ] || sleep 2
+fi
+
+# per-layout command history (Up arrow finds the earlier trigger / bag commands of this layout)
+EXEC=(docker exec -it -u aw -e HISTFILE=/home/aw/autoware/log/bash_history_$layout $name)
+if [ "$DRY" != 1 ] && docker exec -u aw $name tmux has-session 2>/dev/null; then
+  echo "$layout is running in $name: attaching (Ctrl-b d detaches, the stack keeps running)"
+  exec "${EXEC[@]}" tmux attach
+fi
+run "${EXEC[@]}" bash -lc "cd /home/aw/autoware && catmux_create_session -L default config/catmux/$layout.yaml"

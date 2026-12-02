@@ -141,6 +141,8 @@ All entry points are in the fork's `autoware_launch/launch/`:
 
 Each command below is complete: copy it into a tmux window of the container. **Or** start a whole tmux layout with catmux (windows: `stack`, `trigger` with the trigger command ready (press Up, Enter), `status` (`/mrm/status`), `bag` with the rosbag command ready, `shell`). The session files are in `config/catmux/`.
 
+**Shortcut:** `scripts/aw sim-mrm | sim | car-mrm | car` does the `docker run`, the `docker exec` and the catmux layout in one step (and reattaches when the layout already runs: Ctrl-b d detaches, the stack keeps running). The command history is kept per layout in `log/bash_history_<layout>` (Up finds the earlier trigger and bag commands). Other commands: `scripts/aw status`, `scripts/aw shell`, `scripts/aw stop`; `--dry-run` prints the docker commands. The car profiles ask for confirmation (they send to the MicroAutoBox) and refuse to start while another stack container runs. The explicit commands below stay valid.
+
 ### In simulation (container `aw-sim`)
 
 MRM stack: a fake nominal system drives the car along `path_file`, Autoware and the MRM run in standby. Set the initial pose in RViz and switch to autonomous mode (the route is generated automatically), then trigger (section 9).
