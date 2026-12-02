@@ -111,7 +111,7 @@ Stop every Autoware container of ours (named `aw-*`, or started from `autoware-c
 
 Notes:
 - `ROS_LOG_DIR` keeps the ROS logs in `log/ros/` of the repo (git-ignored), so they survive the container (`--rm`). Keep them after a car test.
-- `DISPLAY` falls back to `:0`, so over SSH RViz opens on the machine's own screen. RViz starts in full screen (`F11` leaves it; `rviz_fullscreen:=false` starts it windowed).
+- `DISPLAY` falls back to `:0`, so over SSH RViz opens on the machine's own screen. RViz starts in a window with the geometry saved in the `.rviz` file (`rviz_fullscreen:=true` starts it in full screen, `F11` toggles).
 - Other uses of tmux: several people see the same session at once (laptop over SSH and the car's screen), long jobs (`colcon build`, scenario runs) keep running after you log out, the scroll-back keeps the whole launch log (mouse wheel), and `Ctrl-b :setw synchronize-panes` types into all panes at once.
 
 ## 7. Build the workspace (in the container)
