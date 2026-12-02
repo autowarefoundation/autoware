@@ -31,7 +31,7 @@ docker run -d --rm --name aw-sim --net host --privileged --gpus all --runtime=nv
   -v "$PWD":/home/aw/autoware -w /home/aw/autoware autoware-custom:latest sleep infinity
 ```
 **Short way:** `scripts/aw sim-mrm|sim|car-mrm|car` (starts the container if needed, then the catmux layout or reattaches; `scripts/aw status|shell|stop`, `--dry-run`). Terminal in it (tmux; the same command reattaches): `docker exec -it -u aw aw-sim tmux new -A -s aw`. Whole window layouts: `catmux_create_session -L default config/catmux/<sim_mrm|sim_standard|car_mrm|car_standard>.yaml`. Stop: `docker stop aw-sim`.
-`DISPLAY` falls back to `:0`: over SSH (where `DISPLAY` is empty) RViz opens on the machine's own monitor, e.g. the toaster's screen in the car. With an empty `DISPLAY` RViz crashes on startup ("could not connect to display"). Showing RViz on a remote laptop via `ssh -X` is not set up (it would also need `~/.Xauthority` mounted). RViz starts in a window (`rviz_fullscreen:=true` for full screen).
+`DISPLAY` falls back to `:0`: over SSH (where `DISPLAY` is empty) RViz opens on the machine's own monitor, e.g. the toaster's screen in the car. With an empty `DISPLAY` RViz crashes on startup ("could not connect to display"). Showing RViz on a remote laptop via `ssh -X` is not set up (it would also need `~/.Xauthority` mounted). RViz starts in a window (`rviz_fullscreen:=true` for full screen). If RViz crashes in a loop (`exit code -6`), the X server refuses the container: run `xhost +SI:localuser:$(id -un)` on the host (`scripts/aw` does this when it starts the container).
 Inside the container:
 ```bash
 source /opt/ros/jazzy/setup.bash

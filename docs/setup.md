@@ -75,6 +75,11 @@ Rebuild the image when the Dockerfile or the dependencies of `src/` change. Code
 
 The container runs in the background with a fixed name. You work in it through a tmux session, so you never need `docker exec ... bash` per terminal, and nothing stops when the SSH connection drops. The ROS domain is part of the container command: pick the block for where you are. Run it in the repo root on the host.
 
+First allow your user's processes to use the display, otherwise the X server can refuse the container and RViz crashes on startup in a loop (`exit code -6`). The rule lasts until logout; `scripts/aw` sets it itself:
+```bash
+DISPLAY=${DISPLAY:-:0} xhost +SI:localuser:$(id -un)
+```
+
 **Car (toaster), MRM or standard stack**: domain 101 (the nominal system and the sensors are in 0, `domain_bridge` copies the sensors over):
 ```bash
 docker run -d --rm --name aw-car --net host --privileged --gpus all --runtime=nvidia \

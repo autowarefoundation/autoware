@@ -55,6 +55,9 @@ if ! running $name; then
     read -r -p "Car parked, MicroAutoBox state checked? [y/N] " ok; [ "$ok" = y ] || exit 1
   fi
   mkdir -p "$ROOT/log"
+  # X access for RViz in the container (Wayland/Xwayland and Xorg with access control), best effort
+  if [ "$DRY" = 1 ]; then echo "+ xhost +SI:localuser:$(id -un)"
+  else DISPLAY=${DISPLAY:-:0} xhost +SI:localuser:$(id -un) >/dev/null 2>&1 || true; fi
   run docker run -d --rm --name $name --net host --privileged --gpus all --runtime=nvidia \
     -e ROS_DOMAIN_ID=$domain -e DISPLAY=${DISPLAY:-:0} -e NVIDIA_DRIVER_CAPABILITIES=all -e NVIDIA_VISIBLE_DEVICES=all \
     -e HOST_UID=$(id -u) -e HOST_GID=$(id -g) -e QT_X11_NO_MITSHM=1 -e ROS_LOG_DIR=/home/aw/autoware/log/ros \

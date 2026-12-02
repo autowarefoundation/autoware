@@ -26,6 +26,8 @@ in_container() {
 }
 
 in_container_gui() {   # same display / GPU flags as the normal Autoware container
+  # X access for RViz in the container (Wayland/Xwayland and Xorg with access control), best effort
+  DISPLAY="${DISPLAY:-:0}" xhost +SI:localuser:"$(id -un)" >/dev/null 2>&1 || true
   docker run --rm --name mrm-gui --net host --privileged --gpus all --runtime=nvidia \
     -e DISPLAY="${DISPLAY:-:0}" -e NVIDIA_DRIVER_CAPABILITIES=all -e NVIDIA_VISIBLE_DEVICES=all -e QT_X11_NO_MITSHM=1 \
     -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" -e ROS_DOMAIN_ID="$SIM_DOMAIN" -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
