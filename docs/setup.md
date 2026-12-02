@@ -213,17 +213,17 @@ sudo tcpdump -i lo -n udp port 44444 or udp port 44445 or udp port 44455
 |---|---|---|
 | 44444 | trajectory (31 points: 6 behind the car, the car, 24 ahead, 0.25-1 m apart by curvature) | both |
 | 44445 | trajectory status (up to date / valid) | both |
-| 44455 | MRM trigger (50 Hz, latched) | MRM |
+| 44455 | MRM trigger (50 Hz) | MRM |
 
 ## 9. Trigger the MRM
 
 In the MRM stacks (simulation and car), either:
-- press **"Set Emergency"** in RViz's Autoware state panel. The MRM launch files point it to the MRM trigger, so it does not trigger Autoware's own emergency stop. The button turns red ("Clear Emergency"). Clearing is refused, because the MRM is latched until the stack restarts.
+- press **"Set Emergency"** in RViz's Autoware state panel. The MRM launch files point it to the MRM trigger, so it does not trigger Autoware's own emergency stop. The button turns red ("Clear Emergency"); pressing it withdraws the request (disarm).
 - or in a tmux window of the same container (catmux: window `trigger`, press Up, Enter):
   ```bash
   ros2 topic pub --times 3 /mrm/trigger std_msgs/msg/Bool "{data: true}"
   ```
 
-On the car, `mrm_trigger_udp_sender` then sends `trigger = 1` to the MicroAutoBox (10.0.10.20:44455), which switches to the MRM trajectory. To start over, restart `mrm.launch.xml` (`Ctrl-C` in the `stack` window, Up, Enter).
+The request only takes effect when the MRM has a route, a valid trajectory and the car is within 1.0 m / 10 deg of Autoware's plan (trigger gate, see [interfaces.md](interfaces.md)); until then it stays pending (log of `mrm_trigger_gate`, `ros2 topic echo /mrm/trigger_status`) and takes effect as soon as that holds. On the car, `mrm_trigger_udp_sender` then sends `trigger = 1` to the MicroAutoBox (10.0.10.20:44455), which switches to the MRM trajectory. **Disarm** (back to the nominal system, the MRM returns to hot standby): "Clear Emergency" in RViz or `ros2 topic pub --times 3 /mrm/trigger std_msgs/msg/Bool "{data: false}"`; the MABX gets `trigger = 0`.
 
 In RViz the MRM trajectory (sent to the MABX) is the **orange** line with orange speed bars; Autoware's hot-standby plan is the wide **translucent cyan** band.
