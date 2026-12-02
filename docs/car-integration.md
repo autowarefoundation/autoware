@@ -33,17 +33,18 @@ The MRM launch files include `mrm_launch/mrm_core.launch.xml` (route generator +
 
 The car arguments (the same for both stacks, written out in every command of [setup.md](setup.md)):
 ```
-map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false
+map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion
 ```
 - `pose_source:=anavs twist_source:=anavs`: pose and twist both come from the ANavS (the twist is published on `/fzi/twist_with_covariance_stamped`). `ioniq5_sensor_kit_launch` relays them straight into the EKF, so no Autoware estimator (NDT, gyro_odometer) runs. Any value that is not an Autoware estimator has this effect, the earlier command line called them `AnaVs` / `FZI`.
 - `pose_initializer_stop_check:=false`: see "Localization".
+- `perception_mode:=camera_lidar_fusion`: camera-lidar fusion (default of the launch file is `lidar`), see "Perception on the car".
 
 In the container `aw-car` (domain 101, [setup.md](setup.md) section 6), one of:
 ```bash
-ros2 launch autoware_launch autoware.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false
+ros2 launch autoware_launch autoware.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion
 ```
 ```bash
-ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false
+ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion
 ```
 Both send their trajectory to the MicroAutoBox (`10.0.10.20:44444`), the standard stack `/planning/trajectory`, the MRM stack `/mrm/trajectory`. Add `autobox_ip:=127.0.0.1` for a **dry run** (packets go to localhost). Packets only go out once there is a route and a trajectory.
 `mrm.launch.xml` refuses to start when `ROS_DOMAIN_ID` equals `nominal_domain` (default 0).
@@ -99,7 +100,7 @@ The team's planning tuning (max_vel 8 m/s, avoidance margins, obstacle stop/slow
 - **Ouster azimuth:** `ouster_format_converter.py` writes the azimuth in the scan direction (clockwise). Upstream's ring outlier filter needs it increasing along a ring and otherwise drops every point (the cloud was empty, no obstacle reactions).
 - **Crop box above the car** (`ouster_node_container.py`, `crop_box_filter_above_vehicle`): vehicle length, body width + 0.4 m, z 1.4-2.3 m. Floating points over the hood (sensor rig / reflections) had become a pedestrian on the hood that blocked the start (surround obstacle checker). Arguments: `above_vehicle_crop_box_min_z`, `_max_z`, `_lateral_margin`.
 - **Time-series obstacle filter** (`component_perception.launch.xml`, `use_obstacle_segmentation_time_series_filter`, default `true`): the occupancy grid based outlier filter of autoware_launch 0.52.0, which the old stack drove with; upstream dropped it (#1942).
-- **`perception_mode`** (default `lidar`): `camera_lidar_fusion` adds ROI cluster fusion with the front camera (YOLOX on camera6). It starts and projects (camera frames `camera_X` in the URDF, ROI offset -0.01 s), but camera classes on the objects are **not verified yet**. The old stack's `camera_lidar_fusion` never got camera classes either (it expected ROIs from cameras 0-5, and the frame `camera_f` was missing), so `lidar` matches its driving behavior.
+- **`perception_mode`** (default `lidar`, the car commands set `camera_lidar_fusion`): `camera_lidar_fusion` adds ROI cluster fusion with the front camera (YOLOX on camera6). It starts and projects (camera frames `camera_X` in the URDF, ROI offset -0.01 s), but camera classes on the objects are **not verified yet**. The old stack's `camera_lidar_fusion` never got camera classes either (it expected ROIs from cameras 0-5, and the frame `camera_f` was missing), so `lidar` matches its driving behavior.
 - Compared with the old stack (`/home/inkmi5/autoware`, autoware_launch 0.52.0): all team parameters (planning, control, localization, system, vehicle) are in effect, including the static/moving thresholds (`is_moving_threshold_velocity` 1.0, `moving_object_speed_threshold` 1.0, `th_moving_speed` 1.0 / `th_moving_time` 2.0). Open: one emergency brake in the test drive for an obstacle taken as a crossing car; cause not recorded.
 
 ## Data

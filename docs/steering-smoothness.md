@@ -1,5 +1,7 @@
 # Steering smoothness: closed-loop study and trajectory stitching
 
+> **Status 2026-12-02: stitching was removed again.** On the car it caused steering oscillations at the start of every ride and did not feel better than without it afterwards. The bridge is back to smoothing and resampling only (fork PR `fix/remove-stitching`). The study below is kept as a record of the simulation results, which did not predict the start-of-ride oscillation.
+
 State 2026-11-28. Question: why is the steering in the car not smooth, and what can the trajectory generation do about it
 without changing the UDP interface to the MABX?
 

@@ -30,8 +30,8 @@ docker run -d --rm --name aw-sim --net host --privileged --gpus all --runtime=nv
   -v "${AUTOWARE_DATA:-$(dirname "$PWD")/autoware_data}":/home/aw/autoware_data \
   -v "$PWD":/home/aw/autoware -w /home/aw/autoware autoware-custom:latest sleep infinity
 ```
-**Short way:** `scripts/aw sim-mrm|sim|car-mrm|car` (starts the container if needed, then the catmux layout or reattaches; `scripts/aw status|shell|stop`, `--dry-run`). Terminal in it (tmux; the same command reattaches): `docker exec -it -u aw aw-sim tmux new -A -s aw`. Whole window layouts: `catmux_create_session -L default config/catmux/<sim_mrm|sim_standard|car_mrm|car_standard>.yaml`. Stop: `docker stop aw-sim`.
-`DISPLAY` falls back to `:0`: over SSH (where `DISPLAY` is empty) RViz opens on the machine's own monitor, e.g. the toaster's screen in the car. With an empty `DISPLAY` RViz crashes on startup ("could not connect to display"). Showing RViz on a remote laptop via `ssh -X` is not set up (it would also need `~/.Xauthority` mounted). RViz starts in full screen (`rviz_fullscreen:=false` for a window).
+Terminal in it (tmux; the same command reattaches): `docker exec -it -u aw aw-sim tmux new -A -s aw`. Whole window layouts: `catmux_create_session -L default config/catmux/<sim_mrm|sim_standard|car_mrm|car_standard>.yaml`. Stop: `docker stop aw-sim`.
+`DISPLAY` falls back to `:0`: over SSH (where `DISPLAY` is empty) RViz opens on the machine's own monitor, e.g. the toaster's screen in the car. With an empty `DISPLAY` RViz crashes on startup ("could not connect to display"). Showing RViz on a remote laptop via `ssh -X` is not set up (it would also need `~/.Xauthority` mounted). RViz starts in a window (`rviz_fullscreen:=true` for full screen).
 Inside the container:
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -70,5 +70,5 @@ Runs in `ROS_DOMAIN_ID=101`. `domain_bridge` copies the sensor topics from the n
 - [docs/git-workflow.md](docs/git-workflow.md): branches, PRs, which repo gets which change.
 - [docs/build.md](docs/build.md): building and testing.
 - [docs/requirements.md](docs/requirements.md): tracked MRM requirements (read before changing trajectory generation).
-- [docs/steering-smoothness.md](docs/steering-smoothness.md): closed-loop study (ad-hil 6 DoF model + MABX tracking controller) and the trajectory stitching in the bridge.
+- [docs/steering-smoothness.md](docs/steering-smoothness.md): closed-loop study (ad-hil 6 DoF model + MABX tracking controller); trajectory stitching was tried and removed.
 - [docs/interfaces.md](docs/interfaces.md): topics, trigger, MABX UDP packets (trajectory 44444, status 44445, trigger 44455), sim vs car.

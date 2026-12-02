@@ -111,7 +111,7 @@ Stop every Autoware container of ours (named `aw-*`, or started from `autoware-c
 
 Notes:
 - `ROS_LOG_DIR` keeps the ROS logs in `log/ros/` of the repo (git-ignored), so they survive the container (`--rm`). Keep them after a car test.
-- `DISPLAY` falls back to `:0`, so over SSH RViz opens on the machine's own screen. RViz starts in full screen (`F11` leaves it; `rviz_fullscreen:=false` starts it windowed).
+- `DISPLAY` falls back to `:0`, so over SSH RViz opens on the machine's own screen. RViz starts in a window with the geometry saved in the `.rviz` file (`rviz_fullscreen:=true` starts it in full screen, `F11` toggles).
 - Other uses of tmux: several people see the same session at once (laptop over SSH and the car's screen), long jobs (`colcon build`, scenario runs) keep running after you log out, the scroll-back keeps the whole launch log (mouse wheel), and `Ctrl-b :setw synchronize-panes` types into all panes at once.
 
 ## 7. Build the workspace (in the container)
@@ -184,14 +184,14 @@ scripts/run_mrm_scenarios.sh
 
 MRM stack (hot standby, sends `/mrm/trajectory` and the MRM trigger):
 ```bash
-ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false
+ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion
 ```
 ```bash
 catmux_create_session -L default config/catmux/car_mrm.yaml
 ```
 Standard stack (drives the car, sends `/planning/trajectory`):
 ```bash
-ros2 launch autoware_launch autoware.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false
+ros2 launch autoware_launch autoware.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion
 ```
 ```bash
 catmux_create_session -L default config/catmux/car_standard.yaml
@@ -199,7 +199,7 @@ catmux_create_session -L default config/catmux/car_standard.yaml
 
 **Dry run** (nothing reaches the MicroAutoBox, all UDP goes to localhost):
 ```bash
-ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false autobox_ip:=127.0.0.1
+ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion autobox_ip:=127.0.0.1
 ```
 ```bash
 catmux_create_session -L default config/catmux/car_mrm.yaml --overwrite autobox_ip=127.0.0.1
@@ -215,17 +215,17 @@ sudo tcpdump -i lo -n udp port 44444 or udp port 44445 or udp port 44455
 |---|---|---|
 | 44444 | trajectory (31 points: 6 behind the car, the car, 24 ahead, 0.25-1 m apart by curvature) | both |
 | 44445 | trajectory status (up to date / valid) | both |
-| 44455 | MRM trigger (50 Hz, latched) | MRM |
+| 44455 | MRM trigger (50 Hz) | MRM |
 
 ## 9. Trigger the MRM
 
 In the MRM stacks (simulation and car), either:
-- press **"Set Emergency"** in RViz's Autoware state panel. The MRM launch files point it to the MRM trigger, so it does not trigger Autoware's own emergency stop. The button turns red ("Clear Emergency"). Clearing is refused, because the MRM is latched until the stack restarts.
+- press **"Set Emergency"** in RViz's Autoware state panel. The MRM launch files point it to the MRM trigger, so it does not trigger Autoware's own emergency stop. The button turns red ("Clear Emergency"); pressing it withdraws the request (disarm).
 - or in a tmux window of the same container (catmux: window `trigger`, press Up, Enter):
   ```bash
   ros2 topic pub --times 3 /mrm/trigger std_msgs/msg/Bool "{data: true}"
   ```
 
-On the car, `mrm_trigger_udp_sender` then sends `trigger = 1` to the MicroAutoBox (10.0.10.20:44455), which switches to the MRM trajectory. To start over, restart `mrm.launch.xml` (`Ctrl-C` in the `stack` window, Up, Enter).
+The request only takes effect when the MRM has a route, a valid trajectory and the car is within 1.0 m / 10 deg of Autoware's plan (trigger gate, see [interfaces.md](interfaces.md)); until then it stays pending (log of `mrm_trigger_gate`, `ros2 topic echo /mrm/trigger_status`) and takes effect as soon as that holds. On the car, `mrm_trigger_udp_sender` then sends `trigger = 1` to the MicroAutoBox (10.0.10.20:44455), which switches to the MRM trajectory. **Disarm** (back to the nominal system, the MRM returns to hot standby): "Clear Emergency" in RViz or `ros2 topic pub --times 3 /mrm/trigger std_msgs/msg/Bool "{data: false}"`; the MABX gets `trigger = 0`.
 
 In RViz the MRM trajectory (sent to the MABX) is the **orange** line with orange speed bars; Autoware's hot-standby plan is the wide **translucent cyan** band.
