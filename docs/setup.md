@@ -182,14 +182,14 @@ scripts/run_mrm_scenarios.sh
 
 MRM stack (hot standby, sends `/mrm/trajectory` and the MRM trigger):
 ```bash
-ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false
+ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion
 ```
 ```bash
 catmux_create_session -L default config/catmux/car_mrm.yaml
 ```
 Standard stack (drives the car, sends `/planning/trajectory`):
 ```bash
-ros2 launch autoware_launch autoware.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false
+ros2 launch autoware_launch autoware.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion
 ```
 ```bash
 catmux_create_session -L default config/catmux/car_standard.yaml
@@ -197,7 +197,7 @@ catmux_create_session -L default config/catmux/car_standard.yaml
 
 **Dry run** (nothing reaches the MicroAutoBox, all UDP goes to localhost):
 ```bash
-ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false autobox_ip:=127.0.0.1
+ros2 launch autoware_launch mrm.launch.xml map_path:=/home/aw/autoware_data/maps/autoware_maps/campus_ost vehicle_model:=ioniq5_vehicle sensor_model:=ioniq5_sensor_kit vehicle_id:=ioniq5 pose_source:=anavs twist_source:=anavs lateral_controller_mode:=pure_pursuit pose_initializer_stop_check:=false perception_mode:=camera_lidar_fusion autobox_ip:=127.0.0.1
 ```
 ```bash
 catmux_create_session -L default config/catmux/car_mrm.yaml --overwrite autobox_ip=127.0.0.1
