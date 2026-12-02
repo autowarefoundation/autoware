@@ -18,7 +18,8 @@ CAR adapter:  autobox_trajectory_bridge (input /mrm/trajectory) -> autobox_udp_s
 |---|---|---|
 | `/localization/kinematic_state` | `nav_msgs/Odometry` | in (GNSS-based ego pose and speed) |
 | `/planning/trajectory` | `autoware_planning_msgs/Trajectory` | in (Autoware planning output) |
-| `/mrm/trigger` | `std_msgs/Bool` | in (RViz "Set Emergency" button or `ros2 topic pub`, sim and car; on the car also sent to the MABX) |
+| `/mrm/trigger` | `std_msgs/Bool` | in: the trigger *request* (RViz "Set Emergency" button or `ros2 topic pub`, sim and car). `false` withdraws it (disarm) |
+| `/mrm/triggered` | `std_msgs/Bool` | out of the trigger gate (10 Hz): the request *takes effect* (route frozen, stop latched, switch command to the MABX). `/mrm/trigger_status` (`DiagnosticStatus`: idle / pending + reason / triggered) |
 | `/mrm/trajectory` | `autoware_planning_msgs/Trajectory` | out |
 | `/perception/object_recognition/objects` | `autoware_perception_msgs/PredictedObjects` | in (static objects for the footprint check, MRM-008) |
 | `/mrm/status` | `diagnostic_msgs/DiagnosticStatus` (see below) | out, diagnostics only |
@@ -100,12 +101,13 @@ The MATLAB deserializers for 44445 and 44455 live in the MABX Simulink model, no
 The trigger starts on the MRM PC and goes to the MABX, which switches to the MRM trajectory:
 ```
 RViz "Set Emergency" -> mrm_trigger_button (/mrm/set_emergency) ┐
-ros2 topic pub /mrm/trigger ...                                 ┴-> /mrm/trigger -> MRM nodes (latch)
-                                                                    -> mrm_trigger_udp_sender -> MABX :44455
+ros2 topic pub /mrm/trigger ...                                 ┴-> /mrm/trigger (request) -> mrm_trigger_gate
+                                   /mrm/triggered (effect) -> route generator, stop planner, mrm_trigger_udp_sender -> MABX :44455
 ```
 - **RViz button**: the MRM launch files remap RViz's `/api/autoware/set/emergency` to `/mrm/set_emergency` and `/api/autoware/get/emergency` to `/mrm/emergency_state` (arguments `rviz_emergency_service` / `rviz_emergency_topic` of `autoware.launch.xml`; the standard stacks keep the upstream names). `mrm_trigger_button` serves `tier4_external_api_msgs/srv/SetEmergency`: `true` publishes `/mrm/trigger` True, `false` is refused (latched). It publishes the latched state at 10 Hz, so the button turns red also after a trigger from the shell, and repeats `/mrm/trigger` True at 10 Hz once triggered (nodes that start late latch too). Autoware's own external emergency (vehicle_cmd_gate) is not reachable from RViz in the MRM stacks.
 - **Shell**: `ros2 topic pub --times 3 /mrm/trigger std_msgs/msg/Bool "{data: true}"` (domain 101 on the car).
-- **Latching**: the first True is latched by all nodes (route frozen, stop point fixed, trigger = 1 to the MABX). A `False` never undoes it; restart the MRM stack.
+- **Trigger gate** (`trigger_gate`, parameters `max_offset_m` 1.0, `max_heading_deg` 10.0, launch arguments `trigger_max_offset_m`, `trigger_max_heading_deg`): a request only takes effect when the routing state is SET, the stop planner publishes a valid, fresh standby trajectory (`/mrm/status` state `standby`, not older than 0.3 s) and the car is within the limits of Autoware's plan (`offset_m`, `heading_err_rad` of `/mrm/status`). Until then the request is *pending* (warning in the log and `/mrm/trigger_status`) and takes effect as soon as the condition holds. Once effective it stays effective until the request is withdrawn.
+- **Effect** (`/mrm/triggered` True): route frozen, stop point latched, trigger = 1 to the MABX, simulator mux switches. **Disarm**: `/mrm/trigger` False (or "Clear Emergency" in RViz) sets all of it back, the MRM returns to hot standby and the MABX gets trigger = 0 (it switches back to the nominal trajectory).
 - **Sender** (`trigger_udp_sender`, parameters `autobox_ip`, `port` 44455, `rate_hz` 50): sends cyclically, also before any trigger (trigger = 0), so the MABX can tell a dead link (no new `seq`) from standby. On the trigger the first packet with 1 goes out immediately, not at the next cycle. The simulator starts no sender (the sim mux reacts to `/mrm/trigger` directly).
 - The earlier MABX -> PC receiver (port 45000) is removed.
 
@@ -115,11 +117,11 @@ Trigger packet (`mrm_trigger_udp/packet.py`), 28 bytes:
 |---|---|---|
 | 0 | uint32 | magic `0x41574D54` ("AWMT") |
 | 4 | uint16 | version 1 |
-| 6 | uint8 | trigger: 0 standby, 1 triggered (latched) |
+| 6 | uint8 | trigger: 0 standby, 1 triggered (after the trigger gate, 0 again after a disarm) |
 | 7 | uint8 | reserved |
 | 8 | uint32 | seq, +1 per packet |
 | 12 / 16 | int32 / uint32 | send time sec / nanosec (ROS time) |
-| 20 / 24 | int32 / uint32 | time the trigger was latched, 0 before |
+| 20 / 24 | int32 / uint32 | time the trigger took effect, 0 before |
 
 ## Trajectory points (port 44444)
 31 points: 6 behind the car every 0.5 m, the car (index 6), 24 ahead. The tracking controller interpolates linearly between points on each point's `s` and `t`, so the spacing ahead follows the curvature (`autobox_udp_sender.py`, `allowed_spacing`):
