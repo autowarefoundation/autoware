@@ -34,6 +34,19 @@
     allow_downgrade: true
     update_cache: true
 
+# From TensorRT 10.16 on, libnvinfer-dev depends on libnvinfer-safe-headers-dev
+# of the same version. apt does not select that version by itself, because the
+# newest one in the repo is from TensorRT 11.
+- name: Install TensorRT safe headers
+  become: true
+  ansible.builtin.apt:
+    name:
+      - libnvinfer-safe-headers-dev={{ tensorrt_version }}
+    allow_change_held_packages: true
+    allow_downgrade: true
+    update_cache: true
+  when: install_devel == 'y' and tensorrt_version is version('10.16', '>=')
+
 - name: Install TensorRT Dev
   become: true
   ansible.builtin.apt:
@@ -71,3 +84,10 @@
     - libnvinfer-headers-plugin-dev
     - libnvonnxparsers-dev
   when: install_devel == 'y'
+
+- name: Prevent the TensorRT safe headers from upgrading
+  become: true
+  ansible.builtin.dpkg_selections:
+    name: libnvinfer-safe-headers-dev
+    selection: hold
+  when: install_devel == 'y' and tensorrt_version is version('10.16', '>=')
