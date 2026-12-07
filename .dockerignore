@@ -20,3 +20,8 @@ src/**/*.svg
 build
 install
 log
+
+# grid_map packages from repositories/autoware-lyrical.repos that Autoware does not use
+src/core/grid_map/grid_map
+src/core/grid_map/grid_map_demos
+src/core/grid_map/grid_map_octomap
