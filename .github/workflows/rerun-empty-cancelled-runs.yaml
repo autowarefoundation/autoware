@@ -11,13 +11,14 @@ on:
 
 permissions:
   actions: write
+  pull-requests: read
 
 jobs:
   rerun:
     if: github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
-      - name: 🔁 Re-run the newest run of the commit if it has no jobs
+      - name: 🔁 Re-run the newest run of the PR head commit if it has no jobs
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -25,6 +26,8 @@ jobs:
           RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
 
@@ -38,6 +41,14 @@ jobs:
             --jq '[.workflow_runs[].id] | max')
           if [[ "${newest}" != "${RUN_ID}" ]]; then
             echo "⏭️ Run ${newest} is newer than run ${RUN_ID} for ${HEAD_SHA}. Nothing to do."
+            exit 0
+          fi
+
+          # A re-run joins the concurrency group of the PR and cancels the run of a newer commit.
+          pr_head=$(gh api -X GET "repos/${GH_REPO}/pulls" -f state=open -f head="${HEAD_OWNER}:${HEAD_BRANCH}" \
+            --jq '.[0].head.sha // ""')
+          if [[ "${pr_head}" != "${HEAD_SHA}" ]]; then
+            echo "⏭️ ${HEAD_SHA} is not the head commit of an open PR from ${HEAD_OWNER}:${HEAD_BRANCH}. Nothing to do."
             exit 0
           fi
 
