@@ -14,3 +14,7 @@ staleLabel: status:stale
 markComment: >
   This pull request has been automatically marked as stale because it has not had
   recent activity.
+
+  If this pull request waits for a review or a merge, ping the reviewers and
+  `@autowarefoundation/autoware-maintainers` in a comment, as described in
+  [Remind reviewers if there is no response for more than a week](https://docs.autoware.org/main/contributing/pull-request-guidelines/#remind-reviewers-if-there-is-no-response-for-more-than-a-week-advisory-non-automated).
