@@ -1,0 +1,45 @@
+name: rerun-empty-cancelled-runs
+
+on:
+  workflow_run:
+    workflows:
+      - health-check-ansible
+      - health-check-ansible-artifacts
+      - health-check-pr
+    types:
+      - completed
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 🔁 Re-run the newest run of the commit if it has no jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          jobs=$(gh api "repos/${GH_REPO}/actions/runs/${RUN_ID}/attempts/${RUN_ATTEMPT}/jobs" --jq '.total_count')
+          if [[ "${jobs}" != "0" ]]; then
+            echo "⏭️ Run ${RUN_ID} has ${jobs} job(s), so it started before it was cancelled. Nothing to do."
+            exit 0
+          fi
+
+          newest=$(gh api "repos/${GH_REPO}/actions/workflows/${WORKFLOW_ID}/runs?head_sha=${HEAD_SHA}&per_page=100" \
+            --jq '[.workflow_runs[].id] | max')
+          if [[ "${newest}" != "${RUN_ID}" ]]; then
+            echo "⏭️ Run ${newest} is newer than run ${RUN_ID} for ${HEAD_SHA}. Nothing to do."
+            exit 0
+          fi
+
+          gh run rerun "${RUN_ID}"
+          echo "::notice title=Re-run::🔁 Run ${RUN_ID} was cancelled before it had jobs and is the newest run for ${HEAD_SHA}. Started it again."
