@@ -10,7 +10,7 @@ repositories:
   core/mrt_cmake_modules:
     type: git
     url: https://github.com/autowarefoundation/mrt_cmake_modules.git
-    version: 785108574a0bc363b8b23b93f9c9b99c6204c131
+    version: aafd9f461885ae72a139859d91f64635c8351c91
   core/lanelet2:
     type: git
     url: https://github.com/fzi-forschungszentrum-informatik/Lanelet2.git
