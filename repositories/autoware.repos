@@ -132,7 +132,7 @@ repositories:
   sensor_component/transport_drivers:
     type: git
     url: https://github.com/autowarefoundation/transport_drivers
-    version: 39ebd8afe1bb9760a6cd6272e428468480f6de90
+    version: 194d71a4038a6d8c733ef5670823011cef71f82f
   # Continental compatible version of ROS 2 socket CAN
   sensor_component/ros2_socketcan:
     type: git
