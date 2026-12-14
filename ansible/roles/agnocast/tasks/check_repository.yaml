@@ -1,3 +1,4 @@
+# cspell:ignore dists
 - name: Look up the Agnocast release for this Ubuntu version
   ansible.builtin.uri:
     url: "{{ agnocast_ppa_url }}/dists/{{ ansible_distribution_release }}/Release"
