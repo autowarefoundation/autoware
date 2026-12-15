@@ -54,7 +54,9 @@ RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=
       --dependency-types=buildtool_export \
       --dependency-types=test
 
+# Lyrical has no velodyne_description binary. Use the source pinned for the Universe image.
 RUN --mount=type=bind,source=src/core,target=/tmp/autoware/src/core,rw \
+    --mount=type=bind,source=src/sensor_component/external/sensor_component_description/velodyne_description,target=/tmp/velodyne_description \
     --mount=type=cache,id=ccache-${ROS_DISTRO},target=/home/aw/.ccache,uid=1000,gid=1000 \
     rm -rf /tmp/autoware/src/core/autoware_core \
            /tmp/autoware/src/core/autoware_rviz_plugins \
@@ -62,6 +64,7 @@ RUN --mount=type=bind,source=src/core,target=/tmp/autoware/src/core,rw \
            /tmp/autoware/src/core/cuda/autoware_cuda \
            /tmp/autoware/src/core/cuda/cuda_blackboard && \
     if [ "${WITH_CUDA}" != "true" ]; then rm -rf /tmp/autoware/src/core/cuda; fi && \
+    if [ "${ROS_DISTRO}" = "lyrical" ]; then cp -a /tmp/velodyne_description /tmp/autoware/src/core/; fi && \
     . "/opt/ros/${ROS_DISTRO}/setup.sh" && \
     colcon build \
       --base-paths /tmp/autoware/src/core \
@@ -78,6 +81,9 @@ COPY --parents --chown=${USERNAME}:${USERNAME} src/core/**/package.xml /tmp/auto
 RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=apt-lists-${ROS_DISTRO},target=/var/lib/apt/lists,sharing=locked \
     if [ "${WITH_CUDA}" != "true" ]; then rm -rf /tmp/autoware/src/core/cuda; fi && \
+    if [ "${ROS_DISTRO}" = "lyrical" ]; then \
+      install -Dm644 /opt/autoware/velodyne_description/share/velodyne_description/package.xml /tmp/autoware/src/core/velodyne_description/package.xml; \
+    fi && \
     apt-get update && \
     . "/opt/ros/${ROS_DISTRO}/setup.sh" && \
     . /opt/autoware/setup.sh && \
@@ -121,7 +127,6 @@ RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=
 FROM ${RUNTIME_BASE_IMAGE} AS core
 ARG ROS_DISTRO
 ARG USE_LOCKFILE=false
-ARG WITH_CUDA
 ENV AUTOWARE_RUNTIME=1
 
 USER ${USERNAME}
@@ -146,11 +151,10 @@ USER root
 COPY --from=core-devel /opt/autoware /opt/autoware
 RUN find /opt/autoware -name '*.so' -exec strip --strip-unneeded {} +
 
-COPY --parents src/core/**/package.xml /tmp/
+COPY --from=core-devel /tmp/autoware/src/core /tmp/src/core
 
 RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=apt-lists-${ROS_DISTRO},target=/var/lib/apt/lists,sharing=locked \
-    if [ "${WITH_CUDA}" != "true" ]; then rm -rf /tmp/src/core/cuda; fi && \
     apt-get update && \
     . "/opt/ros/${ROS_DISTRO}/setup.sh" && \
     sudo apt-get install -y "ros-${ROS_DISTRO}-topic-tools" && \
