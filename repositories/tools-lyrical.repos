@@ -1,0 +1,7 @@
+repositories:
+  # Remove this file and its references when ros-lyrical-plotjuggler-ros is available.
+  # The 2.3.2 tag still uses rosbag2_cpp/typesupport_helpers.hpp, which Lyrical removed.
+  plotjuggler_ros:
+    type: git
+    url: https://github.com/PlotJuggler/plotjuggler-ros-plugins.git
+    version: 9cb0b596bc94bde4fa4e9f3a462dcbe78d5a2377

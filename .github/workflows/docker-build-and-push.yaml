@@ -59,6 +59,7 @@ jobs:
             .github/workflows/docker-manifest.yaml
           files_ignore: |
             repositories/autoware-lyrical.repos
+            repositories/tools-lyrical.repos
 
   humble-amd64:
     needs: changed-files

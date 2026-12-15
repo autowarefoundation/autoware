@@ -40,3 +40,15 @@ In the future, to update all source repositories to their latest versions as def
 ```bash
 vcs pull src
 ```
+
+## Optional tools on ROS 2 Lyrical
+
+If you import `repositories/tools.repos` or `repositories/tools-nightly.repos` on Lyrical, also import the ROS plugins for PlotJuggler before you run `rosdep install`.
+
+```bash
+vcs import src < repositories/tools-lyrical.repos
+```
+
+The `parameter_estimator` and `time_delay_estimator` packages need `plotjuggler_ros`, which has no Lyrical binary. Build and source the workspace before you start PlotJuggler.
+
+If the parameter estimator asks to start `ROS Topic Subscriber`, choose `No` and then `Create empty placeholders`. Select `ROS2 Topic Subscriber` and the topics manually.

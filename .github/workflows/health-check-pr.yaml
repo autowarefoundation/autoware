@@ -37,6 +37,7 @@ jobs:
             docker/examples/**
             **/*.md
             repositories/autoware-lyrical.repos
+            repositories/tools-lyrical.repos
 
   require-label:
     needs: changed-files
