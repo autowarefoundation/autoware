@@ -101,8 +101,6 @@ Available images (replace `jazzy` with `humble` for other distros):
 
 ## Build locally
 
-If you already have `src/sensor_component/external/sensor_component_description`, move it to `src/core/sensor_component_description` before importing the repositories. Otherwise, colcon finds duplicate packages.
-
 From the repository root. Targets beyond `base` require source repositories under `src/`:
 
 ```bash
