@@ -92,6 +92,17 @@ jobs:
           test "$(command -v rosdep)" = "$PWD/.venv/bin/rosdep"
           test "$(command -v colcon)" = "$PWD/.venv/bin/colcon"
           rosdep --version
+          # cSpell:ignore runpy
+          # Python multiprocessing workers import the launcher as __mp_main__.
+          .venv/bin/python3 - <<'PY'
+          import runpy
+
+          for tool in ("rosdep", "colcon"):
+              try:
+                  runpy.run_path(f".venv/bin/{tool}", run_name="__mp_main__")
+              except SystemExit as exc:
+                  raise AssertionError(f"{tool} ran during import") from exc
+          PY
           # colcon extensions installed from apt must be visible from the venv
           colcon --help | grep -q mixin
           # the tools and their dependencies must come from apt, not from PyPI
