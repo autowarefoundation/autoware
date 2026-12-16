@@ -16,7 +16,13 @@ try_set() {
 try_sysctl() {
     sysctl -w "$1" >/dev/null 2>&1 || true
     if [ "$(sysctl -n "${1%%=*}" 2>/dev/null)" != "${1#*=}" ]; then
-        echo "[entrypoint] WARN: failed: sysctl -w $1 (need --privileged with --net host)" >&2
+        local hint
+        if [ "${1%%=*}" = "net.core.rmem_max" ]; then
+            hint="need --privileged with --net host"
+        else
+            hint="on a bridge network, use --sysctl $1"
+        fi
+        echo "[entrypoint] WARN: failed: sysctl -w $1 ($hint)" >&2
     fi
 }
 
