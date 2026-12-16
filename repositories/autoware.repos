@@ -49,6 +49,10 @@ repositories:
     type: git
     url: https://github.com/autowarefoundation/autoware_system_designer.git
     version: v0.6.1
+  core/sensor_component_description:
+    type: git
+    url: https://github.com/tier4/sensor_component_description.git
+    version: 03ba094851ec90febfcfc0adb20b64b0e19df7a8
   core/cuda/autoware_cuda:
     type: git
     url: https://github.com/autowarefoundation/autoware_cuda.git
@@ -116,10 +120,6 @@ repositories:
     version: 0.53.1
 
   # sensor_component
-  sensor_component/external/sensor_component_description:
-    type: git
-    url: https://github.com/tier4/sensor_component_description.git
-    version: 03ba094851ec90febfcfc0adb20b64b0e19df7a8
   sensor_component/external/nebula:
     type: git
     url: https://github.com/tier4/nebula.git
