@@ -80,10 +80,6 @@ repositories:
     type: git
     url: https://github.com/tier4/muSSP.git
     version: c79e98fd5e658f4f90c06d93472faa977bc873b9
-  universe/external/pointcloud_to_laserscan:
-    type: git
-    url: https://github.com/tier4/pointcloud_to_laserscan.git
-    version: d969ec699f84fad827fbadfa3001c9c657482fbe
   universe/external/eagleye:
     type: git
     url: https://github.com/MapIV/eagleye.git
