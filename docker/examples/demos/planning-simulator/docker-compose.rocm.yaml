@@ -1,0 +1,20 @@
+# ROCm overlay for AMD GPUs.
+# Passes /dev/kfd (compute) and /dev/dri (render nodes) into the container so
+# HIP/ROCm runtimes can see the GPU and rviz can use Mesa radeonsi acceleration.
+#
+# Usage:
+#   docker compose -f docker-compose.yaml -f docker-compose.rocm.yaml run --rm planning-simulator
+#
+# Note: this overlay only helps hardware-accelerated rviz rendering. Planning
+# simulation itself uses dummy perception and does not need a GPU. GPU-based
+# perception is not provided by the ROCm image (no TensorRT/spconv equivalent).
+services:
+  planning-simulator:
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
+      - render
+    security_opt:
+      - seccomp=unconfined
