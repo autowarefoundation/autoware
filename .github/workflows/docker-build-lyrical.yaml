@@ -2,6 +2,11 @@ name: docker-build-lyrical
 
 on:
   workflow_dispatch:
+    inputs:
+      build-cuda-base:
+        description: Build and push the CUDA base images
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -38,3 +43,15 @@ jobs:
       tag-date: ${{ needs.date.outputs.date }}
       needs-source: true
       free-disk-space: false
+
+  build-base-cuda:
+    if: inputs.build-cuda-base
+    needs: [date, build-base]
+    uses: ./.github/workflows/docker-build.yaml
+    with:
+      context-digests: ${{ needs.build-base.outputs.digests }}
+      bake-group: ci-base-cuda
+      platform: amd64
+      ros-distro: lyrical
+      tag-date: ${{ needs.date.outputs.date }}
+      free-disk-space: true
