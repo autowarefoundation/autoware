@@ -17,11 +17,11 @@ the structure of the CUDA image path but deliberately has a **narrower scope**.
 Autoware's GPU **perception** stack is CUDA-specific and has no drop-in ROCm
 replacement. The following remain unavailable on the ROCm path:
 
-| Component | Why not portable |
-| --- | --- |
-| TensorRT | NVIDIA proprietary inference runtime; ROCm uses MIGraphX/HIP with incompatible APIs |
-| spconv | Ships prebuilt CUDA (`cu130`) `.deb` packages only |
-| `autoware_cuda`, `cuda_blackboard` | CUDA kernels; require a HIP port |
+| Component                          | Why not portable                                                                    |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| TensorRT                           | NVIDIA proprietary inference runtime; ROCm uses MIGraphX/HIP with incompatible APIs |
+| spconv                             | Ships prebuilt CUDA (`cu130`) `.deb` packages only                                  |
+| `autoware_cuda`, `cuda_blackboard` | CUDA kernels; require a HIP port                                                    |
 
 Consequently these features still need an NVIDIA GPU:
 
