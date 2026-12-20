@@ -47,6 +47,21 @@
     state: present
     update_cache: true
 
+# Ubuntu universe ships an old rocminfo (e.g. 5.7.1 on noble) whose version
+# string sorts ABOVE ROCm's own "1.0.0.<rocm-ver>".  Without a pin, apt picks
+# the Ubuntu package and rocm-hip-runtime's strict
+# "rocminfo (= 1.0.0.<rocm-ver>)" dependency cannot be satisfied.  Give the
+# AMD repository priority so the matching rocminfo is selected.
+- name: Prefer packages from the ROCm repository
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/rocm
+    mode: "0644"
+    content: |
+      Package: *
+      Pin: origin "repo.radeon.com"
+      Pin-Priority: 1001
+
 - name: Install ROCm runtime libraries
   become: true
   ansible.builtin.apt:
@@ -54,7 +69,6 @@
       - rocm-hip-runtime
       - rocblas
       - rocfft
-      - rocminfo
       - hipblas
     state: present
     update_cache: true
