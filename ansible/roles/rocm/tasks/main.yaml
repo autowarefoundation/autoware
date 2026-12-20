@@ -42,7 +42,7 @@
 - name: Add ROCm apt repository
   become: true
   ansible.builtin.apt_repository:
-    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] {{ rocm_apt_repo_url }} jammy main"
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] {{ rocm_apt_repo_url }} {{ rocm_apt_codename }} main"
     filename: rocm
     state: present
     update_cache: true
