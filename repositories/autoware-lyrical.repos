@@ -27,3 +27,7 @@ repositories:
     type: git
     url: https://gitlab.com/ApexAI/point_cloud_msg_wrapper.git
     version: 5eabe4cc125f550133ab69a5a08d7f40b84a035c
+  core/domain_bridge:
+    type: git
+    url: https://github.com/autowarefoundation/domain_bridge.git
+    version: da4266df6161a2ea91faf3c8c0bf8bd10f84957b
