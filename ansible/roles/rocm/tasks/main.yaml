@@ -6,7 +6,7 @@
   ansible.builtin.assert:
     that:
       - ansible_architecture in ['x86_64', 'aarch64']
-    fail_msg: "ROCm role supports x86_64 and aarch64 only."
+    fail_msg: ROCm role supports x86_64 and aarch64 only.
     quiet: true
 
 - name: Install prerequisite packages
@@ -42,7 +42,7 @@
 - name: Add ROCm apt repository
   become: true
   ansible.builtin.apt_repository:
-    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] {{ rocm_apt_repo_url }} {{ rocm_apt_codename }} main"
+    repo: deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] {{ rocm_apt_repo_url }} {{ rocm_apt_codename }} main
     filename: rocm
     state: present
     update_cache: true
