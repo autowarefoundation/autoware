@@ -30,4 +30,4 @@ repositories:
   core/domain_bridge:
     type: git
     url: https://github.com/autowarefoundation/domain_bridge.git
-    version: da4266df6161a2ea91faf3c8c0bf8bd10f84957b
+    version: a680e0c7b2a38588976b2d85a78bcc9070ce5959
