@@ -49,6 +49,10 @@ repositories:
     type: git
     url: https://github.com/autowarefoundation/autoware_system_designer.git
     version: v0.7.0
+  core/point_cloud_view:
+    type: git
+    url: https://github.com/autowarefoundation/point_cloud_view.git
+    version: 0.1.0
   core/cuda/autoware_cuda:
     type: git
     url: https://github.com/autowarefoundation/autoware_cuda.git
