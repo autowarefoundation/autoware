@@ -39,9 +39,10 @@ docker buildx bake -f docker/docker-bake.hcl rocm
 ```
 
 Pass `ROS_DISTRO=humble` to build for ROS 2 Humble. The ROCm version is
-selected per Ubuntu release in `ansible/roles/rocm/defaults/main.yaml` and can
-be overridden with `-e rocm_version=...` if AMD publishes a newer repo for
-your release.
+selected per Ubuntu release in `ansible/roles/rocm/defaults/main.yaml`. When
+running the Ansible role directly (not via `docker buildx bake`), override it
+with `-e rocm_version=6.4` if AMD publishes a newer repo for your release;
+`docker buildx bake` does not accept `-e`.
 
 ## Run
 
@@ -53,11 +54,19 @@ HOST_UID=$(id -u) HOST_GID=$(id -g) \
   run --rm planning-simulator
 ```
 
-Verify the GPU is visible inside the container:
+Verify the GPU is visible inside the container (the ROCm base images alone do
+not include the compiled Universe workspace needed for the demo, so run this in
+the runtime image):
 
 ```bash
-rocminfo | grep -i 'Agent' | head
+rocminfo | grep -iE 'Agent|Device Type' | head
 ```
+
+A GPU is usable only when `rocminfo` exits 0 and reports a GPU device type;
+`rocminfo` can print messages even when no GPU is present. For hardware-accelerated
+RViz rendering on AMD GPUs, see the [existing AMD rendering instructions](https://github.com/autowarefoundation/autoware/blob/5ceb67ff49a5252c760cd9c51851e7e034e59f7c/docker/examples/demos/planning-simulator/README.md#L26-L37).
+The `docker-compose.rocm.yaml` overlay already passes `/dev/kfd`, `/dev/dri`, and
+the `video`/`render` groups, so no second `seccomp=unconfined` overlay is needed.
 
 ## Known limitations
 
@@ -67,6 +76,6 @@ rocminfo | grep -i 'Agent' | head
 - The container needs `/dev/kfd` and `/dev/dri/renderD*` on the host. If the
   host kernel loads `amdgpu` but does not expose these nodes, ROCm cannot see
   the GPU; check `ls -l /dev/kfd /dev/dri` before filing an issue.
-- `rocm_install_drivers` defaults to `false` because container images must not
-  install host drivers. Install host drivers separately via AMD's
+- The Ansible role does not install host drivers because container images must
+  not install them. Install host drivers separately on the host via AMD's
   `amdgpu-install` package.

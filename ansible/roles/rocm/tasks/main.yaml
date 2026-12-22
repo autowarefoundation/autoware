@@ -5,8 +5,8 @@
 - name: Fail fast on unsupported architecture
   ansible.builtin.assert:
     that:
-      - ansible_architecture in ['x86_64', 'aarch64']
-    fail_msg: ROCm role supports x86_64 and aarch64 only.
+      - ansible_architecture == 'x86_64'
+    fail_msg: The ROCm apt repository provides amd64 packages only.
     quiet: true
 
 - name: Install prerequisite packages
@@ -24,18 +24,19 @@
     url: "{{ rocm_apt_key_url }}"
     dest: /tmp/rocm.gpg.key
     mode: "0644"
-    retries: 5
-    delay: 3
   register: rocm_key_download
   until: rocm_key_download is succeeded
+  retries: 5
+  delay: 3
 
 - name: Install ROCm apt key (dearmored)
   become: true
   ansible.builtin.shell: |
     set -e
     install -d -m 0755 /etc/apt/keyrings
-    gpg --dearmor < /tmp/rocm.gpg.key > /etc/apt/keyrings/rocm.gpg
-    chmod 0644 /etc/apt/keyrings/rocm.gpg
+    gpg --dearmor < /tmp/rocm.gpg.key > /etc/apt/keyrings/rocm.gpg.tmp
+    chmod 0644 /etc/apt/keyrings/rocm.gpg.tmp
+    mv /etc/apt/keyrings/rocm.gpg.tmp /etc/apt/keyrings/rocm.gpg
   args:
     creates: /etc/apt/keyrings/rocm.gpg
 
@@ -96,15 +97,10 @@
       export PATH="/opt/rocm/bin:${PATH}"
       export LD_LIBRARY_PATH="/opt/rocm/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-- name: Verify ROCm installation
-  ansible.builtin.command: /opt/rocm/bin/rocminfo
-  register: rocm_verify
-  changed_when: false
-  failed_when: false
-
 - name: Report ROCm installation status
   ansible.builtin.debug:
     msg: >-
-      ROCm runtime installed. GPU agents visible:
-      {{ 'yes' if rocm_verify.stdout | default('') | length > 0 else 'no' }}.
-      Containers need /dev/kfd and /dev/dri/renderD* passed through at runtime.
+      ROCm runtime installed. GPU visibility is host-dependent and must be
+      verified at container runtime with `rocminfo` (exit status 0 and a GPU
+      device type present), not at image build time. Containers need /dev/kfd
+      and /dev/dri/renderD* passed through at runtime.

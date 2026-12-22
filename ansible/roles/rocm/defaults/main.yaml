@@ -11,6 +11,5 @@ rocm_version: "{{ '6.4' if ansible_distribution_version in ['24.04', '26.04'] el
 # cuda_repo_distro pattern so a jazzy (noble) build does not pull jammy packages.
 rocm_apt_codename: "{{ 'noble' if ansible_distribution_version in ['24.04', '26.04'] else 'jammy' }}"
 rocm_devel: false
-rocm_install_drivers: false
 rocm_apt_repo_url: https://repo.radeon.com/rocm/apt/{{ rocm_version }}
 rocm_apt_key_url: https://repo.radeon.com/rocm/rocm.gpg.key

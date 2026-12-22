@@ -1,7 +1,5 @@
 - name: Install AMD ROCm runtime stack
   hosts: localhost
   connection: local
-  vars:
-    rocm_install_drivers: false
   roles:
     - role: autoware.dev_env.rocm
