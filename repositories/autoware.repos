@@ -52,7 +52,7 @@ repositories:
   core/cuda/autoware_cuda:
     type: git
     url: https://github.com/autowarefoundation/autoware_cuda.git
-    version: 1.0.0
+    version: 1.0.1
   core/cuda/cuda_blackboard:
     type: git
     url: https://github.com/autowarefoundation/cuda_blackboard.git
