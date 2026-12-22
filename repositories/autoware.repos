@@ -42,7 +42,7 @@ repositories:
     version: 0.7.0
   core/autoware_simple_planning_simulator:
     type: git
-    url:
+    url: 
       https://github.com/autowarefoundation/autoware_simple_planning_simulator.git
     version: 1.2.0
   core/autoware_system_designer:
@@ -52,7 +52,7 @@ repositories:
   core/cuda/autoware_cuda:
     type: git
     url: https://github.com/autowarefoundation/autoware_cuda.git
-    version: 1.0.0
+    version: 1.0.1
   core/cuda/cuda_blackboard:
     type: git
     url: https://github.com/autowarefoundation/cuda_blackboard.git
