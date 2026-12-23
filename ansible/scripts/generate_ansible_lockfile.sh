@@ -61,7 +61,7 @@ for pkg in sorted(pins):
         apt_versions[$pkg]=$ver
 
         # Origin check: an apt_pins package served by ros.org should be snapshot-covered, not pinned.
-        if apt-cache policy "$pkg" 2>/dev/null | grep -q 'ros.org'; then
+        if grep -q 'ros.org' < <(apt-cache policy "$pkg" 2>/dev/null); then
             echo "Warning: '$pkg' resolves from a ros.org source; consider removing it from apt_pins (snapshot covers it)." >&2
         fi
     done
