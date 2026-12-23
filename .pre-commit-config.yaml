@@ -57,12 +57,12 @@ repos:
       - id: sort-package-xml
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1-1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
 
   - repo: https://github.com/scop/pre-commit-shfmt
-    rev: v3.14.1-1
+    rev: v3.15.0-1
     hooks:
       - id: shfmt
         args: [-w, -s, -i=4]
@@ -74,7 +74,7 @@ repos:
         args: [--profile=black, --line-length=100]
 
   - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.10.1
+    rev: 26.12.0
     hooks:
       - id: black
         args: [--line-length=100]
@@ -109,18 +109,18 @@ repos:
         additional_dependencies: [prettier@2.7.1, "@prettier/plugin-xml@2.2.0"]
 
   - repo: https://github.com/autowarefoundation/autoware_system_designer
-    rev: v0.6.2
+    rev: v0.7.0
     hooks:
       - id: lint-system-design-format
         args: [--format=github-actions]
 
   - repo: https://github.com/autowarefoundation/autoware-spell-check-dict
-    rev: 5f5edb1c425d0556e19f6fc03a098abdb5b873e4
+    rev: 0ca19f76d53f602c6cdc8359caa9af8be778faf9
     hooks:
       - id: format-cspell-json
 
   - repo: https://github.com/AleksaC/hadolint-py
-    rev: v2.15.1
+    rev: v2.16.1
     hooks:
       - id: hadolint
         exclude: .svg$
