@@ -116,7 +116,7 @@
 - name: Add LD_LIBRARY_PATH to bashrc
   ansible.builtin.lineinfile:
     dest: ~/.bashrc
-    line: export LD_LIBRARY_PATH="/usr/local/cuda/lib64:$LD_LIBRARY_PATH"
+    line: export LD_LIBRARY_PATH="/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     state: present
     create: true
     mode: 0644
@@ -125,7 +125,7 @@
   become: true
   ansible.builtin.lineinfile:
     dest: /etc/skel/.bashrc
-    line: export LD_LIBRARY_PATH="/usr/local/cuda/lib64:$LD_LIBRARY_PATH"
+    line: export LD_LIBRARY_PATH="/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     state: present
     create: true
     mode: 0644
