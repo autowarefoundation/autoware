@@ -1,0 +1,106 @@
+# Install the ROCm runtime (HIP, rocBLAS, rocFFT, etc.) on AMD GPU hosts.
+# Mirrors the structure of the cuda role but installs AMD's runtime only.
+# Driver installation is opt-in because container images must not install host drivers.
+
+- name: Fail fast on unsupported architecture
+  ansible.builtin.assert:
+    that:
+      - ansible_architecture == 'x86_64'
+    fail_msg: The ROCm apt repository provides amd64 packages only.
+    quiet: true
+
+- name: Install prerequisite packages
+  become: true
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+    update_cache: true
+
+- name: Download ROCm apt key
+  ansible.builtin.get_url:
+    url: "{{ rocm_apt_key_url }}"
+    dest: /tmp/rocm.gpg.key
+    mode: "0644"
+  register: rocm_key_download
+  until: rocm_key_download is succeeded
+  retries: 5
+  delay: 3
+
+- name: Install ROCm apt key (dearmored)
+  become: true
+  ansible.builtin.shell: |
+    set -e
+    install -d -m 0755 /etc/apt/keyrings
+    gpg --dearmor < /tmp/rocm.gpg.key > /etc/apt/keyrings/rocm.gpg.tmp
+    chmod 0644 /etc/apt/keyrings/rocm.gpg.tmp
+    mv /etc/apt/keyrings/rocm.gpg.tmp /etc/apt/keyrings/rocm.gpg
+  args:
+    creates: /etc/apt/keyrings/rocm.gpg
+
+- name: Add ROCm apt repository
+  become: true
+  ansible.builtin.apt_repository:
+    repo: deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] {{ rocm_apt_repo_url }} {{ rocm_apt_codename }} main
+    filename: rocm
+    state: present
+    update_cache: true
+
+# Ubuntu universe ships an old rocminfo (e.g. 5.7.1 on noble) whose version
+# string sorts ABOVE ROCm's own "1.0.0.<rocm-ver>".  Without a pin, apt picks
+# the Ubuntu package and rocm-hip-runtime's strict
+# "rocminfo (= 1.0.0.<rocm-ver>)" dependency cannot be satisfied.  Give the
+# AMD repository priority so the matching rocminfo is selected.
+- name: Prefer packages from the ROCm repository
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/rocm
+    mode: "0644"
+    content: |
+      Package: *
+      Pin: origin "repo.radeon.com"
+      Pin-Priority: 1001
+
+- name: Install ROCm runtime libraries
+  become: true
+  ansible.builtin.apt:
+    name:
+      - rocm-hip-runtime
+      - rocblas
+      - rocfft
+      - hipblas
+    state: present
+    update_cache: true
+  register: rocm_runtime_install
+  retries: 3
+  delay: 5
+  until: rocm_runtime_install is succeeded
+
+- name: Install ROCm development headers
+  become: true
+  ansible.builtin.apt:
+    name:
+      - rocm-hip-runtime-dev
+      - hipblas-dev
+    state: present
+    update_cache: true
+  when: rocm_devel | bool
+
+- name: Expose ROCm tools on PATH
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/profile.d/rocm.sh
+    mode: "0644"
+    content: |
+      export PATH="/opt/rocm/bin:${PATH}"
+      export LD_LIBRARY_PATH="/opt/rocm/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+- name: Report ROCm installation status
+  ansible.builtin.debug:
+    msg: >-
+      ROCm runtime installed. GPU visibility is host-dependent and must be
+      verified at container runtime with `rocminfo` (exit status 0 and a GPU
+      device type present), not at image build time. Containers need /dev/kfd
+      and /dev/dri/renderD* passed through at runtime.
