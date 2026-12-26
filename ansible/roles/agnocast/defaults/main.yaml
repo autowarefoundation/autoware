@@ -1,4 +1,5 @@
 agnocast_version: 2.4.2
+agnocast_ppa_url: https://ppa.launchpadcontent.net/t4-system-software/agnocast/ubuntu
 agnocast_heaphook_package: agnocast-heaphook-v{{ agnocast_version }}
 agnocast_kmod_package: agnocast-kmod-v{{ agnocast_version }}
 agnocast_force_kmod_install: false
