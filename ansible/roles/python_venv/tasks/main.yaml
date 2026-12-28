@@ -54,7 +54,9 @@
       #!{{ python_venv__venv_dir }}/bin/python3
       import sys
       from {{ item.module }} import {{ item.function }}
-      sys.exit({{ item.function }}())
+
+      if __name__ == "__main__":
+          sys.exit({{ item.function }}())
   loop: "{{ python_venv__tools }}"
   loop_control:
     label: "{{ item.executable }}"

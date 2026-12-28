@@ -75,8 +75,8 @@ python3 -m venv --system-site-packages .venv
 touch .venv/COLCON_IGNORE
 
 # rosdep and colcon come from apt. These launchers run them on the venv interpreter.
-printf '#!%s/bin/python3\nimport sys\nfrom rosdep2.main import rosdep_main\nsys.exit(rosdep_main())\n' "$PWD/.venv" >.venv/bin/rosdep
-printf '#!%s/bin/python3\nimport sys\nfrom colcon_core.command import main\nsys.exit(main())\n' "$PWD/.venv" >.venv/bin/colcon
+printf '#!%s/bin/python3\nimport sys\nfrom rosdep2.main import rosdep_main\n\nif __name__ == "__main__":\n    sys.exit(rosdep_main())\n' "$PWD/.venv" >.venv/bin/rosdep
+printf '#!%s/bin/python3\nimport sys\nfrom colcon_core.command import main\n\nif __name__ == "__main__":\n    sys.exit(main())\n' "$PWD/.venv" >.venv/bin/colcon
 chmod 755 .venv/bin/rosdep .venv/bin/colcon
 ```
 

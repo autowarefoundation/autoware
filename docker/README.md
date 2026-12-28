@@ -176,7 +176,7 @@ docker run --rm -it \
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `--rm`                              | Remove container on exit to avoid accumulating stopped containers                                    |
 | `-it`                               | Interactive terminal (stdin + TTY)                                                                   |
-| `--net host`                        | Share host network stack so ROS 2 nodes can discover each other                                      |
+| `--net host`                        | Share host network stack for ROS 2 discovery, and so the entrypoint can set `net.core.rmem_max`      |
 | `--privileged`                      | Access to host devices (sensors, CAN bus, etc.)                                                      |
 | `--gpus all`                        | Expose all GPUs to the container                                                                     |
 | `-e DISPLAY`                        | Forward X11 display for GUI applications (rviz2, rqt)                                                |

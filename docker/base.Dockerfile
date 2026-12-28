@@ -40,9 +40,9 @@ RUN --mount=type=cache,id=apt-cache-${ROS_DISTRO},target=/var/cache/apt,sharing=
 # The launchers run the apt rosdep and colcon on the venv interpreter. pip.conf blocks pip installs outside a venv.
 ENV VIRTUAL_ENV=/opt/autoware-venv
 RUN python3 -m venv --system-site-packages "${VIRTUAL_ENV}" && \
-    printf '#!%s/bin/python3\nimport sys\nfrom rosdep2.main import rosdep_main\nsys.exit(rosdep_main())\n' \
+    printf '#!%s/bin/python3\nimport sys\nfrom rosdep2.main import rosdep_main\n\nif __name__ == "__main__":\n    sys.exit(rosdep_main())\n' \
       "${VIRTUAL_ENV}" >"${VIRTUAL_ENV}/bin/rosdep" && \
-    printf '#!%s/bin/python3\nimport sys\nfrom colcon_core.command import main\nsys.exit(main())\n' \
+    printf '#!%s/bin/python3\nimport sys\nfrom colcon_core.command import main\n\nif __name__ == "__main__":\n    sys.exit(main())\n' \
       "${VIRTUAL_ENV}" >"${VIRTUAL_ENV}/bin/colcon" && \
     chmod 755 "${VIRTUAL_ENV}/bin/rosdep" "${VIRTUAL_ENV}/bin/colcon" && \
     printf '[global]\nrequire-virtualenv = true\n' >/etc/pip.conf
