@@ -29,3 +29,19 @@ This step should be repeated when a new playbook is added.
 cd ~/autoware # The root directory of the cloned repository
 ansible-galaxy collection install -f -r "ansible-galaxy-requirements.yaml"
 ```
+
+### Ubuntu 26.04 preview
+
+On Ubuntu 26.04, the playbook selects ROS 2 Lyrical. Run this command to install the Core development tools with Agnocast.
+
+```bash
+ansible-playbook autoware.dev_env.install_dev_env --tags core --ask-become-pass
+```
+
+The [Agnocast role](roles/agnocast/README.md) installs the heaphook library and kernel module. If you run the playbook in a container, it installs only the library. Install the matching kernel module on the host.
+
+Before you preload the heaphook, build and source your workspace. The [Agnocast source packages](../repositories/autoware.repos) provide `libagnocast.so`.
+
+The default installation and the `core`, `universe` and `agnocast` tags check the [Agnocast repository](https://ppa.launchpadcontent.net/t4-system-software/agnocast/ubuntu/dists/) before changing the host. If the repository has no Ubuntu 26.04 release, the playbook stops. To install the other tools without Agnocast, add `--skip-tags agnocast`.
+
+Autoware has no Lyrical lockfile yet. Leave `use_locked_versions` off.

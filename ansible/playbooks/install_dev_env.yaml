@@ -2,7 +2,11 @@
   hosts: localhost
   connection: local
   vars:
-    rosdistro: "{{ {'22.04': 'humble', '24.04': 'jazzy'}[ansible_distribution_version] }}"
+    ubuntu_ros_distros:
+      "22.04": humble
+      "24.04": jazzy
+      "26.04": lyrical
+    rosdistro: "{{ ubuntu_ros_distros[ansible_distribution_version] }}"
     install_devel: "y" # yamllint disable-line rule:quoted-strings
   module_defaults:
     ansible.builtin.get_url:
@@ -10,14 +14,23 @@
   pre_tasks:
     - name: Verify supported Ubuntu version
       ansible.builtin.fail:
-        msg: Only Ubuntu 22.04 and 24.04 are supported. See https://autowarefoundation.github.io/autoware-documentation/main/installation/autoware/source-installation/.
-      when: ansible_distribution_version not in ['22.04', '24.04']
+        msg: >-
+          Unsupported Ubuntu version {{ ansible_distribution_version }}.
+          Choose one of these versions ({{ ubuntu_ros_distros | join(', ') }}).
+      when: ansible_distribution_version not in ubuntu_ros_distros
       tags: [always]
 
     - name: Print configuration
       ansible.builtin.debug:
         msg: Ubuntu {{ ansible_distribution_version }} -> ROS {{ rosdistro }}
       tags: [always]
+
+    - name: Check the Agnocast repository before changing the host
+      ansible.builtin.import_role:
+        name: autoware.dev_env.agnocast
+        tasks_from: check_repository
+      when: ansible_distribution_version == '26.04'
+      tags: [core, universe, agnocast]
 
   roles:
     # APT version pinning for reproducible builds (no-op pin file cleanup unless use_locked_versions=true).

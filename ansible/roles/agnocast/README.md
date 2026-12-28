@@ -7,6 +7,7 @@ This role installs [Agnocast](https://github.com/autowarefoundation/agnocast), t
 | Name                      | Required | Description                                                                                      |
 | ------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
 | agnocast_version          | false    | The version of Agnocast.                                                                         |
+| agnocast_ppa_url          | false    | The Agnocast repository URL. A mirror must use the same signing key.                             |
 | agnocast_heaphook_package | false    | The apt package of the heaphook library. The default is `agnocast-heaphook-v<agnocast_version>`. |
 | agnocast_kmod_package     | false    | The apt package of the kernel module. The default is `agnocast-kmod-v<agnocast_version>`.        |
 

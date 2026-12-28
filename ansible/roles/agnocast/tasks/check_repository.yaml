@@ -1,0 +1,15 @@
+# cspell:ignore dists
+- name: Look up the Agnocast release for this Ubuntu version
+  ansible.builtin.uri:
+    url: "{{ agnocast_ppa_url }}/dists/{{ ansible_distribution_release }}/Release"
+    method: HEAD
+    status_code: [200, 404]
+  check_mode: false
+  register: agnocast_ppa_release
+
+- name: Stop if the Agnocast repository has no release
+  ansible.builtin.fail:
+    msg: >-
+      The Agnocast repository has no release for Ubuntu {{ ansible_distribution_version }}.
+      To install the other dependencies without Agnocast, use --skip-tags agnocast.
+  when: agnocast_ppa_release.status == 404
