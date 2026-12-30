@@ -63,14 +63,15 @@ mappings there use numeric host GIDs rather than `group_add: [render]`.
 ## Verify GPU access (ROCm runtime image)
 
 The runtime image carries its own GPU test, run from the **host** against the
-runtime tag (the standalone ROCm base images lack the compiled Universe
-workspace needed for the demo). `set -o pipefail` makes the pipeline fail when
-`rocminfo` itself fails — a plain pipe would return the status of the last
-command and mask errors:
+runtime tag built in [Build](#build) (the standalone ROCm base images lack the
+compiled Universe workspace needed for the demo, and the GHCR `base-rocm-*`
+tags are not published until the images land in CI). `set -o pipefail` makes
+the pipeline fail when `rocminfo` itself fails — a plain pipe would return the
+status of the last command and mask errors:
 
 ```bash
 docker run --rm --device /dev/kfd --device /dev/dri \
-  ghcr.io/autowarefoundation/autoware:base-rocm-runtime-jazzy \
+  autoware:base-rocm-runtime-jazzy \
   bash -o pipefail -c 'rocminfo 2>&1 | tee /tmp/rocminfo.out | grep -qE "Device Type:[[:space:]]*GPU"'
 ```
 
