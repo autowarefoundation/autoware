@@ -8,9 +8,8 @@ the structure of the CUDA image path but deliberately has a **narrower scope**.
 - ROCm runtime + HIP toolchain installation (`rocm-hip-runtime`, `rocBLAS`,
   `rocFFT`, `hipBLAS`, `rocminfo`).
 - `base-rocm-runtime` / `base-rocm-devel` images built on top of `base`.
-- Hardware-accelerated `rviz` rendering on AMD GPUs via Mesa `radeonsi`, using
-  the `docker-compose.rocm.yaml` overlay (passes `/dev/kfd` and `/dev/dri`).
-- Planning simulation (dummy perception, real planning/control) on AMD hosts.
+- GPU visibility verification in the `base-rocm-runtime` image via `rocminfo`
+  (see "Verify GPU access" below).
 
 ## What is NOT supported
 
@@ -46,27 +45,44 @@ with `-e rocm_version=6.4` if AMD publishes a newer repo for your release;
 
 ## Run
 
+Planning simulation uses the default compose file — no extra overlay:
+
 ```bash
 xhost +local:docker
 cd docker/examples/demos/planning-simulator
 HOST_UID=$(id -u) HOST_GID=$(id -g) \
-  docker compose -f docker-compose.yaml -f docker-compose.rocm.yaml \
-  run --rm planning-simulator
+  docker compose -f docker-compose.yaml run --rm planning-simulator
 ```
 
-Verify the GPU is visible inside the container (the ROCm base images alone do
-not include the compiled Universe workspace needed for the demo, so run this in
-the runtime image):
+For hardware-accelerated RViz rendering on AMD GPUs, follow the
+[existing AMD rendering instructions](https://github.com/autowarefoundation/autoware/blob/5ceb67ff49a5252c760cd9c51851e7e034e59f7c/docker/examples/demos/planning-simulator/README.md#L26-L37),
+which pass the host device group IDs. Note that the stock amd64 Universe image
+contains no `render` group by name (`getent group render` returns 2), so group
+mappings there use numeric host GIDs rather than `group_add: [render]`.
+
+## Verify GPU access (ROCm runtime image)
+
+The runtime image carries its own GPU test, run from the **host** against the
+runtime tag (the standalone ROCm base images lack the compiled Universe
+workspace needed for the demo). `set -o pipefail` makes the pipeline fail when
+`rocminfo` itself fails — a plain pipe would return the status of the last
+command and mask errors:
 
 ```bash
-rocminfo | grep -iE 'Agent|Device Type' | head
+docker run --rm --device /dev/kfd --device /dev/dri \
+  ghcr.io/autowarefoundation/autoware:base-rocm-runtime-jazzy \
+  bash -o pipefail -c 'rocminfo 2>&1 | tee /tmp/rocminfo.out | grep -qE "Device Type:[[:space:]]*GPU"'
 ```
 
-A GPU is usable only when `rocminfo` exits 0 and reports a GPU device type;
-`rocminfo` can print messages even when no GPU is present. For hardware-accelerated
-RViz rendering on AMD GPUs, see the [existing AMD rendering instructions](https://github.com/autowarefoundation/autoware/blob/5ceb67ff49a5252c760cd9c51851e7e034e59f7c/docker/examples/demos/planning-simulator/README.md#L26-L37).
-The `docker-compose.rocm.yaml` overlay already passes `/dev/kfd`, `/dev/dri`, and
-the `video`/`render` groups, so no second `seccomp=unconfined` overlay is needed.
+The command exits non-zero unless both conditions hold: `rocminfo` exits 0 and
+the output contains a GPU agent line. The full output is preserved at
+`/tmp/rocminfo.out` inside the container for inspection.
+
+> **Note — GPU detection is not rocBLAS support.** `rocminfo` only proves the
+> device is visible. In the Jazzy runtime, `rocblas 4.4.0.60400-47~24.04` ships
+> neither `gfx1151` Tensile files nor the generic `TensileLibrary.dat` that the
+> ROCm 6.4 loader loads, so a passing detection does not guarantee rocBLAS
+> kernels can run on a Radeon 8060S (gfx1151).
 
 ## Known limitations
 

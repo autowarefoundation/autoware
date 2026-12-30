@@ -2,10 +2,10 @@
 
 <!-- cspell:ignore libcuda libcudart ctypes CDLL byref prereq tegrastats NVDEC NVENC rocm rocblas rocfft hipblas rocminfo radeon radeonsi MIGraphX -->
 
-> **AMD / ROCm hosts:** experimental ROCm base images and a planning-simulator
-> overlay are available. See [README-ROCM.md](README-ROCM.md) for the build and
-> run commands, and for the important scope limitations (GPU perception is
-> NVIDIA-only; ROCm provides the runtime and accelerated rviz rendering only).
+> **AMD / ROCm hosts:** experimental ROCm base images are available. See
+> [README-ROCM.md](README-ROCM.md) for the build and run commands, the
+> standalone GPU visibility test, and the important scope limitations (GPU
+> perception is NVIDIA-only; ROCm provides the runtime only).
 
 ## Image Graph
 

@@ -8,6 +8,9 @@
 #   GPU perception (LiDAR/camera detection, traffic-light classification) are
 #   therefore NOT accelerated here. Planning simulation uses dummy perception
 #   and runs fine on this image.
+#   GPU visibility is verified from the host against the runtime tag with the
+#   rocminfo test in docker/README-ROCM.md ("Verify GPU access"); that test
+#   proves device visibility only, not rocBLAS kernel support.
 ARG BASE_IMAGE
 
 FROM ${BASE_IMAGE} AS base-rocm-runtime
