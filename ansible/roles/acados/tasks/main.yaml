@@ -51,7 +51,7 @@
 
 - name: Set tera renderer architecture
   ansible.builtin.set_fact:
-    acados_tera_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_architecture] }}"
+    acados_tera_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}.get(ansible_architecture, '') }}"
 
 - name: Download tera renderer
   become: true
@@ -59,6 +59,25 @@
     url: https://github.com/acados/tera_renderer/releases/download/{{ acados_tera_renderer_version }}/t_renderer-{{ acados_tera_renderer_version }}-linux-{{ acados_tera_arch }}
     dest: /opt/acados/bin/t_renderer
     mode: "0755"
+  when: acados_tera_arch | length > 0
+
+# tera_renderer has no release binary for other architectures (such as riscv64), so build it there.
+# It has no Cargo.lock, so cargo uses the newest dependencies, and some of them need cargo 1.85 or later.
+- name: Install cargo to build tera renderer
+  become: true
+  ansible.builtin.apt:
+    name: cargo-1.91
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: acados_tera_arch | length == 0
+
+- name: Build tera renderer from source
+  become: true
+  ansible.builtin.command:
+    cmd: cargo-1.91 install --root /opt/acados --git https://github.com/acados/tera_renderer --tag {{ acados_tera_renderer_version }}
+    creates: /opt/acados/bin/t_renderer
+  when: acados_tera_arch | length == 0
 
 # ---------- Python virtual environment ----------
 
