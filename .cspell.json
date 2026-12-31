@@ -6,6 +6,7 @@
   "words": [
     "lockfiles",
     "metapackage",
+    "riscv",
     "runpip",
     "selectattr",
     "selstate",
