@@ -7,7 +7,7 @@ Installs [acados](https://github.com/acados/acados), a fast and embedded solver 
 1. Clones the acados repository (shallow) to `/opt/acados`
 2. Initializes submodules (shallow), and moves qpOASES to `acados_qpoases_version`, which fixes a build error with GCC 14 and later
 3. Builds and installs acados in-tree with `QPOASES` and position-independent code enabled
-4. Downloads the [tera renderer](https://github.com/acados/tera_renderer) binary to `/opt/acados/bin/t_renderer` (supports `x86_64` and `aarch64`)
+4. Installs the [tera renderer](https://github.com/acados/tera_renderer) to `/opt/acados/bin/t_renderer`. On `x86_64` and `aarch64`, the role downloads the release binary. On other architectures, such as `riscv64`, it installs `cargo-1.91` and builds the binary from source
 5. Creates a Python virtual environment at `/opt/acados/.venv`
 6. Installs `casadi`, `sympy`, and `acados_template` (editable) in the venv
 7. Adds `CMAKE_PREFIX_PATH`, `ACADOS_SOURCE_DIR`, and `LD_LIBRARY_PATH` to the user's `.bashrc`
