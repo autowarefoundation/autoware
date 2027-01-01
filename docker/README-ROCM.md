@@ -67,12 +67,14 @@ runtime tag built in [Build](#build) (the standalone ROCm base images lack the
 compiled Universe workspace needed for the demo, and the GHCR `base-rocm-*`
 tags are not published until the images land in CI). `set -o pipefail` makes
 the pipeline fail when `rocminfo` itself fails — a plain pipe would return the
-status of the last command and mask errors:
+status of the last command and mask errors. `grep` consumes the whole stream
+rather than using `-q`, so `tee` is not killed by SIGPIPE (which would make
+`pipefail` return 141 even when a GPU agent is present):
 
 ```bash
 docker run --rm --device /dev/kfd --device /dev/dri \
   autoware:base-rocm-runtime-jazzy \
-  bash -o pipefail -c 'rocminfo 2>&1 | tee /tmp/rocminfo.out | grep -qE "Device Type:[[:space:]]*GPU"'
+  bash -o pipefail -c 'rocminfo 2>&1 | tee /tmp/rocminfo.out | grep -E "Device Type:[[:space:]]*GPU"'
 ```
 
 The command exits non-zero unless both conditions hold: `rocminfo` exits 0 and
