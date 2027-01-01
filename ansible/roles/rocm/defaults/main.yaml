@@ -1,0 +1,15 @@
+# ROCm runtime stack for AMD GPUs.
+#
+# Scope (deliberately narrow, see docker/README-ROCM.md):
+#   - installs the ROCm runtime and HIP toolchain from AMD's apt repository
+#   - does NOT provide TensorRT / spconv / autoware_cuda equivalents: those are
+#     NVIDIA-specific CUDA kernels with no drop-in ROCm replacement.
+#   - therefore GPU-based perception (LiDAR/camera detection, traffic light)
+#     remains unavailable; planning simulation (dummy perception) still works.
+rocm_version: "{{ '6.4' if ansible_distribution_version in ['24.04', '26.04'] else '6.1' }}"
+# AMD publishes ROCm apt suites per Ubuntu codename. Mirror the CUDA role's
+# cuda_repo_distro pattern so a jazzy (noble) build does not pull jammy packages.
+rocm_apt_codename: "{{ 'noble' if ansible_distribution_version in ['24.04', '26.04'] else 'jammy' }}"
+rocm_devel: false
+rocm_apt_repo_url: https://repo.radeon.com/rocm/apt/{{ rocm_version }}
+rocm_apt_key_url: https://repo.radeon.com/rocm/rocm.gpg.key

@@ -1,6 +1,11 @@
 # Run Autoware in Docker
 
-<!-- cspell:ignore libcuda libcudart ctypes CDLL byref prereq tegrastats NVDEC NVENC -->
+<!-- cspell:ignore libcuda libcudart ctypes CDLL byref prereq tegrastats NVDEC NVENC rocm rocblas rocfft hipblas rocminfo radeon radeonsi MIGraphX -->
+
+> **AMD / ROCm hosts:** experimental ROCm base images are available. See
+> [README-ROCM.md](README-ROCM.md) for the build and run commands, the
+> standalone GPU visibility test, and the important scope limitations (GPU
+> perception is NVIDIA-only; ROCm provides the runtime only).
 
 ## Image Graph
 

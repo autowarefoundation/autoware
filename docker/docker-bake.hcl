@@ -88,6 +88,13 @@ group "default" {
              "universe-dependencies-cuda", "universe-devel-cuda", "universe-cuda"]
 }
 
+// ROCm base images for AMD GPUs. Kept out of the default group because the
+// ROCm stack is opt-in: it provides the runtime/HIP toolchain only and does not
+// replace the NVIDIA CUDA perception packages (see docker/README-ROCM.md).
+group "rocm" {
+  targets = ["base-rocm-runtime", "base-rocm-devel"]
+}
+
 group "ci-base" {
   targets = ["base"]
 }
@@ -184,6 +191,32 @@ target "base-cuda-devel" {
     BASE_IMAGE = "autoware-base"
     ROS_DISTRO = ROS_DISTRO
     USE_LOCKFILE = USE_LOCKFILE
+  }
+}
+
+target "base-rocm-runtime" {
+  dockerfile = "docker/base-rocm.Dockerfile"
+  target     = "base-rocm-runtime"
+  tags       = tags("base-rocm-runtime")
+  contexts = {
+    autoware-base = ctx("base")
+  }
+  args = {
+    BASE_IMAGE = "autoware-base"
+    ROS_DISTRO = ROS_DISTRO
+  }
+}
+
+target "base-rocm-devel" {
+  dockerfile = "docker/base-rocm.Dockerfile"
+  target     = "base-rocm-devel"
+  tags       = tags("base-rocm-devel")
+  contexts = {
+    autoware-base = ctx("base")
+  }
+  args = {
+    BASE_IMAGE = "autoware-base"
+    ROS_DISTRO = ROS_DISTRO
   }
 }
 
